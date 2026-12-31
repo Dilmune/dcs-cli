@@ -16,8 +16,6 @@ import (
 	"github.com/dilmune/dcs-cli/internal/client"
 )
 
-// In the first three, two IDs start with "a", which
-// is how `dcs servers info a` used to answer with the first of them.
 func lookupFixtureServers() []Server {
 	return []Server{
 		{ID: "a1c2e3f4-1111-4111-8111-111111111111", Name: "api-core"},
@@ -117,8 +115,6 @@ func TestLookupFindRefusesBlankInputBeforeListing(t *testing.T) {
 	assert.False(t, listed)
 }
 
-// servePages answers a list endpoint in pages of the requested size, the way
-// the API's pagination does, and records every query it was sent.
 func servePages[T any](t *testing.T, items []T, perPageKey string, queries *[]string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		*queries = append(*queries, r.URL.RawQuery)
@@ -183,8 +179,6 @@ func TestResolveStorageFileFollowsPageCountPastAnEmptyPage(t *testing.T) {
 	assert.Equal(t, []string{"page=1&per_page=100", "page=2&per_page=100"}, queries)
 }
 
-// Every command in the real tree that takes --server is checked, so a command
-// added later with a plain string flag fails here instead of shipping.
 func TestServerFlagRefusesABlankValue(t *testing.T) {
 	var paths [][]string
 	var walk func(cmd *cobra.Command, path []string)
@@ -203,9 +197,6 @@ func TestServerFlagRefusesABlankValue(t *testing.T) {
 	for _, path := range paths {
 		for _, value := range []string{"", "   "} {
 			t.Run(fmt.Sprintf("%v %q", path, value), func(t *testing.T) {
-				// Executing through the root runs its hooks the moment the
-				// guard stops firing. TestMain gives them an empty
-				// configuration, which leaves the fake client below in place.
 				var requests atomic.Int32
 				setupContractAPI(t, func(w http.ResponseWriter, r *http.Request) {
 					requests.Add(1)

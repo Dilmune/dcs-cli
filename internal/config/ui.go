@@ -23,7 +23,6 @@ func UIWelcomeSeen(dir string) (bool, error) {
 	return true, nil
 }
 
-// A separate empty marker never rewrites config.json or touches the keychain.
 func RememberUIWelcome(dir string) error {
 	if err := os.MkdirAll(dir, 0700); err != nil {
 		return fmt.Errorf("create UI preference directory: %w", err)

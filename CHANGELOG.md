@@ -1,5 +1,64 @@
 # DCS CLI changes
 
+## 3.11.1 (2026-12-31)
+
+### Fixed
+
+- `dcs firewall add --from` was not applied, so the rule was added for every
+  source. The source now reaches the server, and the command prints the source
+  that was saved. If the saved rules do not show it, the command exits 1. The
+  command warns when a rule that lets every address in still covers the port.
+  When the firewall is off, or the server cannot read its rules back, the saved
+  source is not confirmed and the command says so. Warnings go to stderr.
+- Updating does not change rules that an earlier version added with `--from`.
+  `dcs firewall list` shows them with `Anywhere` in the From column. An `allow`
+  rule stays open to every address, and a `deny` rule applies to every address,
+  until you change it. Edit the rule in the portal and set its source there,
+  which keeps its place in the order. If you do not need the rule, remove it
+  with `dcs firewall rm <rule-number>`. When the firewall is off the list is
+  empty, so check again after you turn it on.
+- `dcs cron create --user` was not applied, so the job ran as `dilmune`. It now
+  runs as the user given. Jobs created by an earlier version still run as
+  `dilmune`. If you passed `--user` for one, edit that job in the portal and
+  change its user there.
+- `dcs daemon create --user` and `--procs` were not saved. They are saved now.
+  Daemon settings do not reach the server yet, so this does not change how a
+  daemon runs. Daemons created by an earlier version keep the old values.
+- `dcs sites ssl` left the site marked as not renewing its certificate
+  automatically. A site that gets HTTPS with this version is marked as renewing.
+  Running the command again does not change a site that already has HTTPS.
+
+### Changes that can affect scripts
+
+- The server refuses these from versions before 3.11.1, and changes nothing:
+  `dcs firewall add --from`, `dcs cron create` and `dcs daemon create` with a
+  `--user` other than `dilmune`, and `dcs daemon create --procs` above 1.
+  Update the CLI to use them.
+- `dcs sites ssl` prints `HTTPS requested for <domain>` instead of
+  `SSL enabled for <domain>`, because the certificate is issued after the
+  command returns.
+- `dcs firewall add --json` prints the firewall status as JSON, in the shape
+  `dcs firewall list --json` uses, instead of a line of text.
+- `dcs firewall add --from ""` is refused. It used to add the rule for every
+  source.
+- A script that already passes `--user` to `dcs cron create` now gets that user,
+  `root` included.
+
+### Added
+
+- `dcs software install --with-prerequisites` also installs the software the
+  one you asked for needs and the server lacks, first and in order, such as
+  Docker before Ollama. Node.js and PHP need a version, so install those
+  yourself. When an install is refused for a missing prerequisite that the flag
+  can add, the error suggests it.
+- The `dcs software install` picker lists Nginx.
+- The `dcs servers create --provider` help names `akamai`.
+
+### Security
+
+- The build uses Go 1.26.12 and updates `gorilla/websocket`, which both include
+  security fixes. Building from source needs Go 1.26 or newer.
+
 ## 3.10.0 (2026-10-19)
 
 ### Changes that can affect scripts

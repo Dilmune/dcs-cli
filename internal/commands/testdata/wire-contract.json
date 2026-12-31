@@ -1,0 +1,295 @@
+{
+  "commands": [
+    {
+      "name": "api-keys create",
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/api/v1/api-keys",
+          "body": {
+            "expiresAt": "2026-01-02T03:04:05Z",
+            "name": "ci"
+          }
+        }
+      ]
+    },
+    {
+      "name": "cron create",
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/api/v1/servers/srv-1/cron-jobs",
+          "body": {
+            "command": "backup",
+            "name": "nightly",
+            "runAsUser": "deploy",
+            "schedule": "0 2 * * *"
+          }
+        }
+      ]
+    },
+    {
+      "name": "daemons create",
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/api/v1/servers/srv-1/daemons",
+          "body": {
+            "command": "work",
+            "directory": "/srv",
+            "name": "worker",
+            "numProcs": 2,
+            "runAsUser": "deploy"
+          }
+        }
+      ]
+    },
+    {
+      "name": "db create",
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/api/v1/servers/srv-1/databases",
+          "body": {
+            "name": "app",
+            "type": "postgres16"
+          }
+        }
+      ]
+    },
+    {
+      "name": "db query",
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/api/v1/servers/srv-1/databases/db-1/query",
+          "body": {
+            "sql": "SELECT 1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "deploy",
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/api/v1/servers/srv-1/sites/site-1/deploy",
+          "body": {
+            "branch": "main"
+          }
+        }
+      ]
+    },
+    {
+      "name": "env rm",
+      "calls": [
+        {
+          "method": "PUT",
+          "path": "/api/v1/servers/srv-1/sites/site-1/env",
+          "body": {
+            "vars": {}
+          }
+        }
+      ]
+    },
+    {
+      "name": "env set",
+      "calls": [
+        {
+          "method": "PUT",
+          "path": "/api/v1/servers/srv-1/sites/site-1/env",
+          "body": {
+            "vars": {
+              "NEW": "1",
+              "OLD": "1"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "firewall add",
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/api/v1/servers/srv-1/firewall/rules",
+          "body": {
+            "action": "allow",
+            "port": "5432",
+            "protocol": "tcp",
+            "fromIp": "10.0.0.0/8",
+            "comment": "database"
+          }
+        }
+      ]
+    },
+    {
+      "name": "firewall toggle",
+      "calls": [
+        {
+          "method": "PUT",
+          "path": "/api/v1/servers/srv-1/firewall/toggle",
+          "body": {
+            "enabled": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "keys add",
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/api/v1/ssh-keys",
+          "body": {
+            "name": "laptop",
+            "publicKey": "ssh-ed25519 fixture"
+          }
+        }
+      ]
+    },
+    {
+      "name": "servers create with a size",
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/api/v1/servers",
+          "body": {
+            "name": "web",
+            "provider": "hetzner",
+            "region": "fsn1",
+            "sku": "cx22"
+          }
+        }
+      ]
+    },
+    {
+      "name": "servers create with a tier",
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/api/v1/servers",
+          "body": {
+            "name": "web",
+            "provider": "hetzner",
+            "region": "fsn1",
+            "tier": "starter"
+          }
+        }
+      ]
+    },
+    {
+      "name": "sites create",
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/api/v1/servers/srv-1/sites",
+          "body": {
+            "domain": "example.test",
+            "gitBranch": "main",
+            "gitRepoUrl": "https://example.test/app.git",
+            "projectType": "node"
+          }
+        }
+      ]
+    },
+    {
+      "name": "sites deploy",
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/api/v1/servers/srv-1/sites/site-1/deploy",
+          "body": {
+            "branch": "main"
+          }
+        }
+      ]
+    },
+    {
+      "name": "sites ssl",
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/api/v1/servers/srv-1/sites/site-1/ssl",
+          "body": {
+            "autoRenew": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "software install",
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/api/v1/servers/srv-1/install-software",
+          "body": {
+            "software": "node",
+            "version": "22",
+            "with_prerequisites": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "software uninstall",
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/api/v1/servers/srv-1/uninstall-software",
+          "body": {
+            "software": "node"
+          }
+        }
+      ]
+    },
+    {
+      "name": "storage upload",
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/api/v1/storage/presign",
+          "body": {
+            "filename": "notes.txt",
+            "contentType": "text/plain; charset=utf-8",
+            "size": 5,
+            "path": "docs"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/storage/confirm",
+          "body": {
+            "key": "docs/notes.txt",
+            "filename": "notes.txt",
+            "contentType": "text/plain; charset=utf-8",
+            "size": 5
+          }
+        }
+      ]
+    },
+    {
+      "name": "storage upload to a bucket",
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/api/v1/buckets/bucket-1/objects/upload-url",
+          "body": {
+            "key": "docs/notes.txt",
+            "contentType": "text/plain; charset=utf-8"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/buckets/bucket-1/objects/confirm",
+          "body": {
+            "key": "docs/notes.txt",
+            "contentType": "text/plain; charset=utf-8",
+            "size": 5
+          }
+        }
+      ]
+    }
+  ]
+}

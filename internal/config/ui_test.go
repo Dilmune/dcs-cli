@@ -64,7 +64,6 @@ func TestUIWelcomeCreatesOwnDirectory(t *testing.T) {
 
 func assertUIWelcomePermissions(t *testing.T, info os.FileInfo, want os.FileMode) {
 	t.Helper()
-	// Windows synthesizes mode bits, so they cannot verify POSIX permissions.
 	if runtime.GOOS != "windows" {
 		assert.Equal(t, want, info.Mode().Perm())
 	}

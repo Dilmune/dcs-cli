@@ -10,8 +10,6 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// Windows opens a device or an alternate data stream for these, whatever
-// directory they are joined to.
 func TestLocalDownloadNameRefusesWindowsDevicesAndStreams(t *testing.T) {
 	for _, remote := range []string{"CON", "nul", "COM1", "LPT1", "CONIN$", "CONOUT$", `dir\NUL`, "report.txt:stream"} {
 		t.Run(remote, func(t *testing.T) {
@@ -21,8 +19,6 @@ func TestLocalDownloadNameRefusesWindowsDevicesAndStreams(t *testing.T) {
 	}
 }
 
-// filepath.Base drops the volume on Windows, so a drive or UNC prefix leaves
-// only the last element, and a bare volume leaves nothing usable.
 func TestLocalDownloadNameKeepsOnlyTheLastWindowsElement(t *testing.T) {
 	kept := map[string]string{
 		"C:evil.bat":               `evil.bat`,
@@ -44,7 +40,6 @@ func TestLocalDownloadNameKeepsOnlyTheLastWindowsElement(t *testing.T) {
 	}
 }
 
-// CreateHardLink, not link(2), is what refuses here, so it gets its own check.
 func TestSaveStorageDownloadOnWindows(t *testing.T) {
 	dir := t.TempDir()
 	file := filepath.Join(dir, "existing.txt")

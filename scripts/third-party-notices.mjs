@@ -1,16 +1,3 @@
-// Regenerates and verifies apps/dcs-cli/THIRD_PARTY_NOTICES.md, which ships
-// inside every release archive. The archive checker requires the file to be
-// present; nothing checked that its contents were true, and the Charm v2
-// migration left it naming four modules the binary no longer contains.
-//
-//   node scripts/third-party-notices.mjs            regenerate the file
-//   node scripts/third-party-notices.mjs --check    verify it, no writes
-//
-// Regeneration needs go-licenses (pinned below) and the module cache warm for
-// all six release targets. The check needs neither: it reads the committed
-// file and compares it against `go list -deps`, which is why it is cheap
-// enough to run on every pull request.
-
 import { execFileSync } from 'node:child_process'
 import {
   existsSync,
@@ -25,9 +12,6 @@ import { fileURLToPath } from 'node:url'
 
 export const GO_LICENSES = 'github.com/google/go-licenses/v2@v2.0.1'
 
-// Every target .goreleaser-public.yaml builds. The dependency set differs per
-// platform (wincred and x/sys/windows are Windows-only, godbus and termios are
-// not), so the notices are the union and nothing platform-specific is dropped.
 export const TARGETS = [
   ['linux', 'amd64'],
   ['linux', 'arm64'],
@@ -69,16 +53,11 @@ export function toolchainVersion(goModText) {
   return pinned[1]
 }
 
-// A pseudo-version's identity in a license URL is its commit hash, not the
-// v0.0.0-timestamp- prefix the module graph reports.
 export function versionToken(version) {
   const pseudo = /-([0-9a-f]{12})$/.exec(version)
   return pseudo ? pseudo[1] : version
 }
 
-// The module graph for the union of all six targets, test dependencies
-// included: the notices cover "the CLI and its tests", and testify, go-spew
-// and go-difflib are linked into the test binaries CI runs.
 export function parseModuleList(stdout) {
   const modules = new Map()
   for (const line of stdout.split('\n')) {
@@ -122,8 +101,6 @@ function byName(a, b) {
   return compareNames(a[0], b[0])
 }
 
-// go-licenses emits its inventory in case-insensitive path order, which puts
-// go-keyring/internal/shellescape ahead of go-keyring/LICENSE.
 export function compareNames(a, b) {
   const left = a.toLowerCase()
   const right = b.toLowerCase()
@@ -164,8 +141,6 @@ export function parseReport(stdout) {
     if (!licensePath || !licenseURL) {
       throw new Error(`go-licenses found no license file for ${name}`)
     }
-    // An unattributed dependency in a shipped archive is exactly what this
-    // file exists to prevent, so an unclassified license stops the run.
     if (!licenseName || licenseName === 'Unknown') {
       throw new Error(
         `go-licenses could not determine the license of ${name} ${version} ` +
@@ -344,8 +319,6 @@ export function parseNotices(text) {
   return { sources, headings }
 }
 
-// Two-way: no listed dependency that nothing links, no linked module that the
-// file fails to attribute, and no version that has moved underneath the URL.
 export function compareInventory(sources, headings, modules) {
   const problems = []
   const covered = new Set()

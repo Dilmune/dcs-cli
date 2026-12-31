@@ -20,8 +20,6 @@ func newUICmd() *cobra.Command {
 		Short: "Open the interactive cloud workspace",
 		Long:  "Browse servers and sites, and explore the CLI's command reference.\nThis optional workspace is read-only; it never runs the displayed commands.\nRequires an interactive terminal. Existing commands and JSON output are unchanged.",
 		Args:  cobra.NoArgs,
-		// Do not inherit credential loading or asynchronous version output before
-		// validating the terminal. Those hooks belong to the ordinary CLI.
 		PersistentPreRunE: func(cmd *cobra.Command, _ []string) error {
 			if err := validateUIFlags(cmd); err != nil {
 				return fmt.Errorf("open workspace: %w", err)
@@ -41,8 +39,6 @@ func newUICmd() *cobra.Command {
 			}
 			dir := config.Dir()
 			seen, preferenceErr := config.UIWelcomeSeen(dir)
-			// A bad preference must not block account access. Opening an item
-			// retries the marker write without rewriting the saved credentials.
 			if preferenceErr != nil {
 				seen = false
 			}

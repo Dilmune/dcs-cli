@@ -17,8 +17,7 @@ const (
 	minimumWidth  = 48
 	minimumHeight = 20
 	queryLimit    = 100
-	// A read that finishes inside this window never shows an indicator.
-	loadingDelay = 150 * time.Millisecond
+	loadingDelay  = 150 * time.Millisecond
 )
 
 type loadedMsg struct {
@@ -60,9 +59,6 @@ type model struct {
 	remember                                  func() error
 }
 
-// The profile is resolved by the caller and given to Bubble Tea's renderer
-// too. Left to detect on its own the renderer disagrees with these styles
-// inside tmux and quantizes every token they chose.
 func newModel(opts Options, profile colorprofile.Profile) model {
 	root := cleanItem(opts.Catalog)
 	return model{styles: workspaceStyles(ui.NewPainter(profile), opts.Mode), root: root, current: root,
@@ -158,8 +154,6 @@ func (m model) Update(message tea.Msg) (tea.Model, tea.Cmd) {
 	return m, nil
 }
 
-// A paste is never an action: it only ever feeds the search query, opening the
-// search first when the workspace is not already in it.
 func (m model) updatePaste(msg tea.PasteMsg) (tea.Model, tea.Cmd) {
 	if m.help {
 		return m, nil
@@ -266,8 +260,6 @@ func (m model) searchKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	return m, nil
 }
 
-// A longer query can only shrink the result list, so the selection goes back
-// to the first match rather than pointing past the end of it.
 func (m *model) typeQuery(text string) {
 	if text == "" {
 		return

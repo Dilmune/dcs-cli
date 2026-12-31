@@ -10,10 +10,6 @@ import (
 	"github.com/dilmune/dcs-cli/internal/ui"
 )
 
-// Set via ldflags at build time:
-//
-//	go build -ldflags "-X github.com/dilmune/dcs-cli/internal/commands.Commit=abc123
-//	                    -X github.com/dilmune/dcs-cli/internal/commands.BuildDate=2026-03-29"
 var (
 	Commit    = "dev"
 	BuildDate = "unknown"

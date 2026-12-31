@@ -22,14 +22,11 @@ type CronJob struct {
 }
 
 type CronExecution struct {
-	ID          string `json:"id"`
-	CronJobID   string `json:"cronJobId"`
-	StartedAt   string `json:"startedAt"`
-	CompletedAt string `json:"completedAt"`
-	// A pointer so an absent exit code stays distinct from a recorded 0.
-	ExitCode *int `json:"exitCode"`
-	// False for a run whose exit code the server cannot vouch for. Such a run
-	// still carries exitCode 0, which must not be shown as success.
+	ID               string `json:"id"`
+	CronJobID        string `json:"cronJobId"`
+	StartedAt        string `json:"startedAt"`
+	CompletedAt      string `json:"completedAt"`
+	ExitCode         *int   `json:"exitCode"`
 	ExitCodeRecorded bool   `json:"exitCodeRecorded"`
 	Output           string `json:"output"`
 	DurationMs       int    `json:"durationMs"`
@@ -37,7 +34,6 @@ type CronExecution struct {
 
 const exitCodeNotRecorded = "not recorded"
 
-// exitCodeCell is what the history table shows for a run's exit code.
 func (e CronExecution) exitCodeCell() string {
 	if !e.ExitCodeRecorded || e.ExitCode == nil {
 		return ui.Muted.Render(exitCodeNotRecorded)
@@ -173,10 +169,10 @@ func newCronCreateCmd() *cobra.Command {
 			var job CronJob
 			err = ui.RunWithSpinner("Creating cron job...", func() error {
 				resp, err := apiClient.Post(context.Background(), client.PathCronJobs(serverID), map[string]string{
-					"name":        name,
-					"command":     command,
-					"schedule":    schedule,
-					"run_as_user": user,
+					"name":      name,
+					"command":   command,
+					"schedule":  schedule,
+					"runAsUser": user,
 				})
 				if err != nil {
 					return fmt.Errorf("create: %w", err)

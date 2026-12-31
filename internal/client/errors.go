@@ -2,7 +2,6 @@ package client
 
 import "fmt"
 
-// CLIError wraps errors with actionable suggestions.
 type CLIError struct {
 	Message    string
 	Suggestion string
@@ -29,9 +28,6 @@ var (
 		Message:    "Not authenticated.",
 		Suggestion: "Run 'dcs login' to get started.",
 	}
-	// ErrEnvAPIKeyRejected is a 401 for a key from DCS_API_KEY. It is still
-	// ErrNotAuthenticated to errors.Is, but 'dcs login' cannot help: the
-	// variable keeps overriding whatever login stores.
 	ErrEnvAPIKeyRejected = &CLIError{
 		Message:    "The API key in DCS_API_KEY was rejected.",
 		Suggestion: "Check its value, or create a new key in the portal under Settings, API Keys, and set DCS_API_KEY to it.",

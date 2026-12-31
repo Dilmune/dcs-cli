@@ -12,16 +12,11 @@ import (
 	"github.com/dilmune/dcs-cli/internal/client"
 )
 
-// minIDPrefixLength is the length of the short IDs the list commands print, so
-// a prefix copied from a table resolves and a one or two letter guess does not.
 const minIDPrefixLength = shortIDLength
 
 const (
-	pageQuery    = "page"
-	perPageQuery = "perPage"
-	// lookupPageSize is the largest page the API serves. A lookup reads every
-	// page, because a name that is unique on the first page can repeat on the
-	// next, and a resource past the first page must still be found.
+	pageQuery          = "page"
+	perPageQuery       = "perPage"
 	lookupPageSize     = 100
 	maxCandidatesShown = 5
 )
@@ -32,10 +27,6 @@ var (
 	errLookupAmbiguous     = errors.New("lookup matches more than one resource")
 )
 
-// lookup describes one kind of resource a command finds from what the user
-// typed: a name (or domain) first, then a full ID, then a unique ID prefix.
-// A lookup without a name function, for deployments and backups, starts at
-// the full ID.
 type lookup[T any] struct {
 	kind     string
 	wanted   string
@@ -44,8 +35,6 @@ type lookup[T any] struct {
 	id       func(T) string
 }
 
-// find refuses blank input before any request, so an unset shell variable can
-// never reach the list call, then picks the one resource the input names.
 func (l lookup[T]) find(ctx context.Context, input string, list func(context.Context) ([]T, error)) (*T, error) {
 	if isBlank(input) {
 		return nil, l.inputRequired()
@@ -83,9 +72,6 @@ func (l lookup[T]) pick(input string, items []T) (*T, error) {
 	return nil, l.notFound(input, items)
 }
 
-// single returns the one item that matches, nil when none does, and an
-// ambiguity error when several do. Picking the first of several is how a
-// delete lands on the wrong resource.
 func (l lookup[T]) single(input string, items []T, matches func(T) bool) (*T, error) {
 	var found []*T
 	for i := range items {
@@ -184,15 +170,10 @@ func joinAnd(parts []string) string {
 	return strings.Join(parts[:len(parts)-1], ", ") + " and " + parts[len(parts)-1]
 }
 
-// listAll reads every page of a list endpoint whose data is a JSON array.
 func listAll[T any](ctx context.Context, path string) ([]T, error) {
 	return listPages(ctx, path, perPageQuery, client.Decode[[]T])
 }
 
-// listPages follows the page count the API reports, not the number of items a
-// page decodes to: the storage listing drops nested files after paging, so one
-// of its pages can be empty while a later one is not. A response without
-// pagination metadata is read once.
 func listPages[T any](ctx context.Context, path, perPageKey string, decode func(*client.APIResponse) ([]T, error)) ([]T, error) {
 	var all []T
 	for page := 1; ; page++ {
@@ -212,9 +193,6 @@ func listPages[T any](ctx context.Context, path, perPageKey string, decode func(
 	}
 }
 
-// requiredValue is a string flag that refuses a blank value. A script that
-// runs `--server "$SERVER"` with the variable unset then fails, where a plain
-// string flag would read as "not given" and fall back to a default.
 type requiredValue struct {
 	target *string
 	wanted string
@@ -232,7 +210,6 @@ func (v *requiredValue) Set(value string) error {
 	return nil
 }
 
-// Type keeps the help text identical to a plain string flag.
 func (v *requiredValue) Type() string {
 	return "string"
 }

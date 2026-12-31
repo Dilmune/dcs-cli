@@ -9,8 +9,6 @@ import (
 	"github.com/dilmune/dcs-cli/internal/ui"
 )
 
-// One call per style the workspace draws with, so a golden covers the bytes a
-// terminal receives rather than the style object behind them.
 var goldenSamples = []struct {
 	name   string
 	render func(styles) string
@@ -131,9 +129,6 @@ var goldenPlain = map[string]string{
 	"logo accent":                     "▀",
 }
 
-// The bytes each workspace style writes, per mode, with the terminal pinned to
-// true color so the recording is the same everywhere. A diff here is a color
-// change: read the token table in docs/DESIGN.md before accepting it.
 func TestGoldenWorkspaceStyleBytes(t *testing.T) {
 	tests := []struct {
 		name  string

@@ -2,7 +2,6 @@ package client
 
 import "encoding/json"
 
-// APIResponse matches the server's httputil.Response format.
 type APIResponse struct {
 	Success bool            `json:"success"`
 	Data    json.RawMessage `json:"data,omitempty"`

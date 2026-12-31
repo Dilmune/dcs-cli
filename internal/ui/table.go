@@ -11,7 +11,6 @@ import (
 const (
 	tableLeftMargin  = 2
 	tableCellPadding = 3
-	// Columns narrower than this are never truncated.
 	tableMinColWidth = 8
 	tableEllipsis    = "…"
 	leftMargin       = "  "
@@ -20,13 +19,10 @@ const (
 	keyValueGap        = "  "
 )
 
-// PrintTable renders a table where every column may shrink to fit the terminal.
 func PrintTable(headers []string, rows [][]string) {
 	PrintTableFixed(headers, rows, nil)
 }
 
-// PrintTableFixed renders a table whose fixed columns keep their content width;
-// only the remaining columns shrink, widest first, with a one-cell ellipsis.
 func PrintTableFixed(headers []string, rows [][]string, fixed []bool) {
 	if len(rows) == 0 {
 		fmt.Println(Muted.Render(leftMargin + "No results found."))
@@ -124,15 +120,12 @@ func isFixed(fixed []bool, i int) bool {
 	return i < len(fixed) && fixed[i]
 }
 
-// PrintKeyValue renders a muted right-aligned label, two spaces, and the value
-// in the terminal foreground. An empty value prints nothing.
 func PrintKeyValue(label, value string) {
 	if line := formatKeyValue(label, value); line != "" {
 		fmt.Println(line)
 	}
 }
 
-// PrintKeyValues renders a block of key-value rows, skipping empty values.
 func PrintKeyValues(pairs [][2]string) {
 	for _, p := range pairs {
 		PrintKeyValue(p[0], p[1])
@@ -146,10 +139,6 @@ func formatKeyValue(label, value string) string {
 	return ""
 }
 
-// FormatKeyValue lays out one key-value row without a margin: the label in
-// labelStyle, right-aligned in a 12-cell column, two spaces, the value as
-// given. Labels wider than the column are not truncated and take no padding.
-// An empty value returns an empty string so callers can hide the row.
 func FormatKeyValue(label, value string, labelStyle lipgloss.Style) string {
 	if value == "" {
 		return ""
@@ -161,7 +150,6 @@ func FormatKeyValue(label, value string, labelStyle lipgloss.Style) string {
 	return labelStyle.Render(strings.Repeat(" ", pad)+label) + keyValueGap + value
 }
 
-// PrintSection renders a bold title with one blank line on each side.
 func PrintSection(title string) {
 	fmt.Println()
 	fmt.Printf("%s%s\n", leftMargin, Title.Render(title))

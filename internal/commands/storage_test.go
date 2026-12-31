@@ -38,7 +38,6 @@ func TestDetectContentType(t *testing.T) {
 		{"page.html", "text/html; charset=utf-8"},
 		{"data.json", "application/json"},
 		{"style.css", "text/css; charset=utf-8"},
-		// System MIME tables (including the Windows registry) can override these.
 		{"app.js", mime.TypeByExtension(".js")},
 		{"archive.zip", mime.TypeByExtension(".zip")},
 		{"image.png", "image/png"},

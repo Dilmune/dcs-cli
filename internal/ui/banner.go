@@ -80,8 +80,6 @@ func printFullBanner(version string, noColor bool) {
 	fmt.Println()
 }
 
-// styled applies style only when color output is allowed, so every banner
-// line has a single call site to keep in sync with --no-color / NO_COLOR.
 func styled(style lipgloss.Style, s string, noColor bool) string {
 	if noColor {
 		return s
@@ -133,8 +131,6 @@ func lerp(from, to uint8, frac float64) uint8 {
 	return uint8(int(from) + int(float64(int(to)-int(from))*frac))
 }
 
-// TerminalWidth is the stdout column count for layout, 80 when stdout is
-// not a terminal.
 func TerminalWidth() int {
 	w, _, err := term.GetSize(int(os.Stdout.Fd()))
 	if err != nil || w <= 0 {
@@ -143,8 +139,6 @@ func TerminalWidth() int {
 	return w
 }
 
-// isCINoColor skips the banner entirely in CI; isNoColor (theme.go) covers the
-// interactive case where NO_COLOR must still suppress color per no-color.org.
 func isCINoColor() bool {
 	return isNoColor() && !IsTerminal()
 }

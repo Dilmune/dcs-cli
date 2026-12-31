@@ -51,7 +51,6 @@ func newDaemonsCmd() *cobra.Command {
 
 const daemonStatusColumn = 2
 
-// COMMAND is free text and the only column that shrinks.
 var daemonListFixedColumns = []bool{true, false, true, true, true}
 
 func newDaemonListCmd() *cobra.Command {
@@ -155,11 +154,11 @@ func newDaemonCreateCmd() *cobra.Command {
 			var daemon Daemon
 			err = ui.RunWithSpinner("Creating daemon...", func() error {
 				resp, err := apiClient.Post(context.Background(), client.PathDaemons(serverID), map[string]any{
-					"name":        name,
-					"command":     command,
-					"directory":   directory,
-					"run_as_user": user,
-					"num_procs":   procs,
+					"name":      name,
+					"command":   command,
+					"directory": directory,
+					"runAsUser": user,
+					"numProcs":  procs,
 				})
 				if err != nil {
 					return fmt.Errorf("create: %w", err)

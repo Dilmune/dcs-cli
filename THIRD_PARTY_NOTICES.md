@@ -3,7 +3,7 @@
 This file preserves upstream license and notice texts collected for the CLI and
 its tests on macOS, Linux and Windows (AMD64 and ARM64). Dependency versions are
 pinned in `go.mod` and `go.sum`; this inventory was prepared with go-licenses
-v2.0.1 and Go 1.26.9. Not every dependency is linked into every platform's binary.
+v2.0.1 and Go 1.26.12. Not every dependency is linked into every platform's binary.
 
 The upstream texts below govern their respective components. They do not grant a
 license to Dilmune's own code. The CLI's first-party license belongs in `LICENSE`.
@@ -35,7 +35,7 @@ dependencies and the optional BoringCrypto build are not included here.
 - [github.com/davecgh/go-spew/spew](https://github.com/davecgh/go-spew/blob/v1.1.1/LICENSE)
 - [github.com/dustin/go-humanize](https://github.com/dustin/go-humanize/blob/v1.0.1/LICENSE)
 - [github.com/godbus/dbus/v5](https://github.com/godbus/dbus/blob/v5.2.2/LICENSE)
-- [github.com/gorilla/websocket](https://github.com/gorilla/websocket/blob/v1.5.3/LICENSE)
+- [github.com/gorilla/websocket](https://github.com/gorilla/websocket/blob/d67f41855da4/LICENSE)
 - [github.com/inconshreveable/mousetrap](https://github.com/inconshreveable/mousetrap/blob/v1.1.0/LICENSE)
 - [github.com/lucasb-eyer/go-colorful](https://github.com/lucasb-eyer/go-colorful/blob/v1.4.1/LICENSE)
 - [github.com/mattn/go-runewidth](https://github.com/mattn/go-runewidth/blob/v0.0.27/LICENSE)
@@ -53,10 +53,11 @@ dependencies and the optional BoringCrypto build are not included here.
 - [github.com/zalando/go-keyring/internal/shellescape](https://github.com/zalando/go-keyring/blob/v0.2.8/internal/shellescape/LICENSE)
 - [go.yaml.in/yaml/v3](https://github.com/yaml/go-yaml/blob/v3.0.4/LICENSE)
 - [golang.org/x/mod/semver](https://cs.opensource.google/go/x/mod/+/v0.40.0:LICENSE)
+- [golang.org/x/net](https://cs.opensource.google/go/x/net/+/v0.64.0:LICENSE)
 - [golang.org/x/sync/errgroup](https://cs.opensource.google/go/x/sync/+/v0.22.0:LICENSE)
-- [golang.org/x/sys/unix](https://cs.opensource.google/go/x/sys/+/v0.47.0:LICENSE)
-- [golang.org/x/sys/windows](https://cs.opensource.google/go/x/sys/+/v0.47.0:LICENSE)
-- [golang.org/x/term](https://cs.opensource.google/go/x/term/+/v0.40.0:LICENSE)
+- [golang.org/x/sys/unix](https://cs.opensource.google/go/x/sys/+/v0.50.0:LICENSE)
+- [golang.org/x/sys/windows](https://cs.opensource.google/go/x/sys/+/v0.50.0:LICENSE)
+- [golang.org/x/term](https://cs.opensource.google/go/x/term/+/v0.48.0:LICENSE)
 - [gopkg.in/yaml.v3](https://github.com/go-yaml/yaml/blob/v3.0.1/LICENSE)
 
 ## Dependency license and notice texts
@@ -1475,6 +1476,38 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ````
 
+### golang.org/x/net/LICENSE
+
+````text
+Copyright 2009 The Go Authors.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are
+met:
+
+   * Redistributions of source code must retain the above copyright
+notice, this list of conditions and the following disclaimer.
+   * Redistributions in binary form must reproduce the above
+copyright notice, this list of conditions and the following disclaimer
+in the documentation and/or other materials provided with the
+distribution.
+   * Neither the name of Google LLC nor the names of its
+contributors may be used to endorse or promote products derived from
+this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+````
+
 ### golang.org/x/sync/errgroup/LICENSE
 
 ````text
@@ -1678,7 +1711,7 @@ limitations under the License.
 
 ## Go runtime and vendored runtime dependencies
 
-### Go 1.26.9: LICENSE
+### Go 1.26.12: LICENSE
 
 ````text
 Copyright 2009 The Go Authors.
@@ -1710,7 +1743,7 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ````
 
-### Go 1.26.9: PATENTS
+### Go 1.26.12: PATENTS
 
 ````text
 Additional IP Rights Grant (Patents)
@@ -1737,7 +1770,7 @@ rights granted to you under this License for this implementation of Go
 shall terminate as of the date such litigation is filed.
 ````
 
-### Go 1.26.9: src/vendor/golang.org/x/crypto/LICENSE
+### Go 1.26.12: src/vendor/golang.org/x/crypto/LICENSE
 
 ````text
 Copyright 2009 The Go Authors.
@@ -1769,7 +1802,7 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ````
 
-### Go 1.26.9: src/vendor/golang.org/x/crypto/PATENTS
+### Go 1.26.12: src/vendor/golang.org/x/crypto/PATENTS
 
 ````text
 Additional IP Rights Grant (Patents)
@@ -1796,7 +1829,7 @@ rights granted to you under this License for this implementation of Go
 shall terminate as of the date such litigation is filed.
 ````
 
-### Go 1.26.9: src/vendor/golang.org/x/net/LICENSE
+### Go 1.26.12: src/vendor/golang.org/x/net/LICENSE
 
 ````text
 Copyright 2009 The Go Authors.
@@ -1828,7 +1861,7 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ````
 
-### Go 1.26.9: src/vendor/golang.org/x/net/PATENTS
+### Go 1.26.12: src/vendor/golang.org/x/net/PATENTS
 
 ````text
 Additional IP Rights Grant (Patents)
@@ -1855,7 +1888,7 @@ rights granted to you under this License for this implementation of Go
 shall terminate as of the date such litigation is filed.
 ````
 
-### Go 1.26.9: src/vendor/golang.org/x/sys/LICENSE
+### Go 1.26.12: src/vendor/golang.org/x/sys/LICENSE
 
 ````text
 Copyright 2009 The Go Authors.
@@ -1887,7 +1920,7 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ````
 
-### Go 1.26.9: src/vendor/golang.org/x/sys/PATENTS
+### Go 1.26.12: src/vendor/golang.org/x/sys/PATENTS
 
 ````text
 Additional IP Rights Grant (Patents)
@@ -1914,7 +1947,7 @@ rights granted to you under this License for this implementation of Go
 shall terminate as of the date such litigation is filed.
 ````
 
-### Go 1.26.9: src/vendor/golang.org/x/text/LICENSE
+### Go 1.26.12: src/vendor/golang.org/x/text/LICENSE
 
 ````text
 Copyright 2009 The Go Authors.
@@ -1946,7 +1979,7 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ````
 
-### Go 1.26.9: src/vendor/golang.org/x/text/PATENTS
+### Go 1.26.12: src/vendor/golang.org/x/text/PATENTS
 
 ````text
 Additional IP Rights Grant (Patents)

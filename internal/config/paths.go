@@ -5,8 +5,6 @@ import (
 	"path/filepath"
 )
 
-// Dir returns the DCS config directory.
-// Priority: $DCS_CONFIG_DIR > $XDG_CONFIG_HOME/dcs > ~/.dcs
 func Dir() string {
 	if dir := os.Getenv("DCS_CONFIG_DIR"); dir != "" {
 		return dir
@@ -21,12 +19,10 @@ func Dir() string {
 	return filepath.Join(home, ".dcs")
 }
 
-// FilePath returns the full path to the config file.
 func FilePath() string {
 	return filepath.Join(Dir(), "config.json")
 }
 
-// ProjectFilePath returns the path to .dcs.json in the given directory.
 func ProjectFilePath(dir string) string {
 	return filepath.Join(dir, ".dcs.json")
 }

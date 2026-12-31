@@ -103,8 +103,6 @@ func TestRenderOverviewFitsAndSanitizes(t *testing.T) {
 	}
 }
 
-// A pipe is not a terminal: lipgloss must downgrade to ASCII on its own, so
-// scripts get the same text whether or not --no-color was passed.
 func TestRenderOverviewOnPipeHasNoEscapes(t *testing.T) {
 	out := renderOverview(t, OverviewOptions{Width: 100, Version: "3.8.1", Account: "Test User", Areas: overviewAreasFixture(), Mode: ui.ModeDark, NoColor: false})
 	assert.NotContains(t, out, "\x1b")

@@ -12,8 +12,6 @@ import (
 	"github.com/dilmune/dcs-cli/internal/client"
 )
 
-// The bodies below are what the API sends: camelCase keys, and an exitCode of
-// 0 on a run from the first cron runner, which never recorded one.
 const cronJobsBody = `[{
 	"id": "cron-1", "serverId": "srv-1", "name": "nightly", "command": "/usr/bin/backup",
 	"schedule": "0 2 * * *", "runAsUser": "deploy", "enabled": true,

@@ -22,8 +22,6 @@ const (
 	brandSuffix        = "  /  dcs"
 )
 
-// The overview counts live resources for the areas that have them; the
-// rest keep their catalog description.
 var areaNouns = map[string]string{AreaServers: "server", AreaSites: "site", AreaDatabases: "database"}
 
 type OverviewOptions struct {
@@ -36,8 +34,6 @@ type OverviewOptions struct {
 	NoColor bool
 }
 
-// RenderOverview prints the dcs ui home screen as static text: no cube, no
-// footer, no selection marker, so the layout survives pipes and pagers.
 func RenderOverview(w io.Writer, opts OverviewOptions) error {
 	s := newStyles(w, opts.Mode, opts.NoColor)
 	width := max(1, opts.Width-2*len(plainMargin))

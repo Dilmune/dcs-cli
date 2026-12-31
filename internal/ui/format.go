@@ -10,7 +10,6 @@ import (
 	"go.yaml.in/yaml/v3"
 )
 
-// OutputFormat constants.
 const (
 	FormatTable = "table"
 	FormatJSON  = "json"
@@ -20,21 +19,14 @@ const (
 
 var outputFormat string
 
-// SetOutputFormat sets the global output format.
 func SetOutputFormat(f string) { outputFormat = f }
 
-// GetOutputFormat returns the current output format.
 func GetOutputFormat() string { return outputFormat }
 
-// HasFormatOverride returns true if a non-table output format is set.
 func HasFormatOverride() bool {
 	return outputFormat != "" && outputFormat != FormatTable
 }
 
-// PrintFormatted handles output in the requested format.
-// For json/yaml it uses the raw API response data.
-// For csv it uses headers + rows.
-// Returns true if output was handled.
 func PrintFormatted(data json.RawMessage, headers []string, rows [][]string) bool {
 	switch outputFormat {
 	case FormatJSON:

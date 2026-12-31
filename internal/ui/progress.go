@@ -9,7 +9,6 @@ import (
 
 const progressBarWidth = 30
 
-// ProgressWriter wraps an io.Writer and tracks bytes written for progress display.
 type ProgressWriter struct {
 	total   int64
 	written int64
@@ -17,17 +16,14 @@ type ProgressWriter struct {
 	label   string
 }
 
-// NewProgressWriter creates a writer that displays upload/download progress.
 func NewProgressWriter(total int64, label string) *ProgressWriter {
 	return &ProgressWriter{total: total, label: label}
 }
 
-// WrapReader returns a reader that updates progress as data is read.
 func (pw *ProgressWriter) WrapReader(r io.Reader) io.Reader {
 	return &progressReader{r: r, pw: pw}
 }
 
-// Finish prints the final completed state.
 func (pw *ProgressWriter) Finish() {
 	pw.mu.Lock()
 	defer pw.mu.Unlock()
