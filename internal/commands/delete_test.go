@@ -134,8 +134,6 @@ func TestDeleteCommandOutput(t *testing.T) {
 	}
 }
 
-// A script that runs `dcs servers delete "$SERVER" --force` with the variable
-// unset, or with a guess that fits two resources, must never send a DELETE.
 func TestDeleteNeverReachesAnAmbiguousOrBlankTarget(t *testing.T) {
 	twins := func(nameKey string) []map[string]string {
 		return []map[string]string{

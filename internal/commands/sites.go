@@ -23,7 +23,6 @@ type Site struct {
 	CreatedAt   string `json:"created_at"`
 }
 
-// The API uses camel case; keep existing CLI JSON keys for scripts.
 func (s *Site) UnmarshalJSON(data []byte) error {
 	type legacy Site
 	var decoded legacy
@@ -106,7 +105,6 @@ func newSitesCmd() *cobra.Command {
 	return cmd
 }
 
-// Only DOMAIN may shrink; TYPE, STATUS, SSL and GIT BRANCH have a known shape.
 var siteListFixedColumns = []bool{false, true, true, true, true}
 
 const (
@@ -198,7 +196,6 @@ func newSitesCreateCmd() *cobra.Command {
 				return createSite(serverID, domain, projectType, gitRepo, gitBranch)
 			}
 
-			// Interactive mode
 			if domain == "" {
 				domain, err = ui.Input("Domain name", "app.example.com")
 				if err != nil {
@@ -507,12 +504,8 @@ func newSitesDeployCmd() *cobra.Command {
 
 const deploymentStatusColumn = 1
 
-// shortIDLength is how much of an ID the tables print: enough to tell rows
-// apart at a glance, with the full ID in the --json output.
 const shortIDLength = 8
 
-// shortID never slices past the end, so an ID the user typed can be shown
-// whatever its length.
 func shortID(id string) string {
 	if len(id) <= shortIDLength {
 		return id
@@ -520,7 +513,6 @@ func shortID(id string) string {
 	return id[:shortIDLength]
 }
 
-// Every deployment column has a known shape; none shrinks.
 var deploymentListFixedColumns = []bool{true, true, true, true, true}
 
 func newSitesDeploymentsCmd() *cobra.Command {
@@ -622,7 +614,7 @@ func newSitesSSLCmd() *cobra.Command {
 
 			err = ui.RunWithSpinner("Enabling SSL for "+site.Domain+"...", func() error {
 				_, err := apiClient.Post(context.Background(), client.PathSiteSSL(serverID, site.ID), map[string]bool{
-					"auto_renew": true,
+					"autoRenew": true,
 				})
 				if err != nil {
 					return fmt.Errorf("enable ssl: %w", err)
@@ -633,7 +625,7 @@ func newSitesSSLCmd() *cobra.Command {
 				return fmt.Errorf("Errorf: %w", err)
 			}
 
-			ui.PrintSuccess(fmt.Sprintf("SSL enabled for %s", ui.Bold.Render(site.Domain)))
+			ui.PrintSuccess(fmt.Sprintf("HTTPS requested for %s", ui.Bold.Render(site.Domain)))
 			return nil
 		},
 	}
@@ -781,8 +773,6 @@ func newSitesLogsCmd() *cobra.Command {
 	return cmd
 }
 
-// resolveDeployment accepts the short ID 'dcs sites deployments' prints. The
-// API looks deployments up by their full UUID only.
 func resolveDeployment(serverID string, site *Site, input string) (*Deployment, error) {
 	deploymentLookup := lookup[Deployment]{
 		kind:     "deployment",

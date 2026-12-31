@@ -54,8 +54,6 @@ func (m spinnerModel) View() tea.View {
 	return tea.NewView(fmt.Sprintf("  %s %s", m.spinner.View(), Muted.Render(m.message)))
 }
 
-// RunWithSpinner shows a spinner while executing the given function.
-// In non-interactive environments, falls back to a simple status message on stderr.
 func RunWithSpinner(message string, fn func() error) error {
 	if !IsInteractive() {
 		fmt.Fprintf(os.Stderr, "  %s\n", message)
@@ -69,10 +67,6 @@ func RunWithSpinner(message string, fn func() error) error {
 	}, fn, func() { p.Send(spinnerDoneMsg{}) })
 }
 
-// runAlongside runs fn in the background while show draws progress, and
-// answers only once fn has returned. fn is usually a request that changes
-// something, so failing as soon as the display does would report an error for
-// an operation that may still complete.
 func runAlongside(show, fn func() error, done func()) error {
 	errCh := make(chan error, 1)
 	go func() {

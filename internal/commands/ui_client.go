@@ -17,8 +17,6 @@ const uiPageSize = 25
 
 type uiSource struct{ api *client.Client }
 
-// These projections match the API's camelCase response DTOs and deliberately
-// omit credentials, deployment tokens, and other fields not shown in the UI.
 type uiServer struct {
 	ID        string `json:"id"`
 	Name      string `json:"name"`
@@ -119,9 +117,6 @@ const (
 	uiSitePickerDescription = "Pick the server whose sites you want to browse."
 )
 
-// The picker exists to choose a server for its sites, so it drops the server
-// command reference and the inspection fields that read like the Servers area.
-// The server list API carries no site count, so the purpose line is fixed.
 func uiSitePickerEntry(server uiServer) workspace.Item {
 	next := workspace.Request{Kind: workspace.Sites, ServerID: server.ID}
 	return workspace.Item{ID: server.ID, Title: firstUIText(server.Name, server.ID), Status: server.Status, Description: "",
@@ -196,8 +191,6 @@ func uiServerFields(server uiServer) []workspace.Field {
 		{Label: "Size", Value: firstUIText(server.SizeLabel, server.Size, server.Tier)}, {Label: "IPv4", Value: server.IPv4}, {Label: "Created", Value: server.CreatedAt}})
 }
 
-// SSL mirrors dcs sites info: the same label and the same active/off words,
-// so the workspace and the plain command read identically.
 func uiSiteFields(site uiSite) []workspace.Field {
 	return presentUIFields([]workspace.Field{{Label: "ID", Value: site.ID}, {Label: "Type", Value: site.ProjectType}, {Label: workspace.LabelStatus, Value: site.Status}, {Label: workspace.LabelSSL, Value: uiSSLStatus(site.SSLEnabled)}, {Label: "Git branch", Value: site.GitBranch}, {Label: "Created", Value: site.CreatedAt}})
 }
@@ -277,8 +270,6 @@ type uiReadError struct {
 func (e *uiReadError) Error() string { return e.message }
 func (e *uiReadError) Unwrap() error { return e.cause }
 
-// Raw transport URLs and API error bodies can contain secrets. Keep them out
-// of terminal rendering while retaining the cause for errors.Is and tests.
 func safeUIError(err error) error {
 	message := "Request failed. Check your connection and dcs whoami, then retry."
 	switch {

@@ -31,9 +31,6 @@ const (
 	logoTerracottaANSI    = "9"
 )
 
-// The approved asset uses this fixed terminal palette, independent of menu
-// theme. RGB values match its 256-color cells exactly, avoiding quantization.
-// This is the only place outside ui/theme.go allowed to name a color.
 func logoInks(p ui.Painter) (face, side, terracotta lipgloss.Style) {
 	face = p.Fixed(lipgloss.Color(logoCreamANSI), lipgloss.Color(logoCreamANSI256), lipgloss.Color("#ffffd7"))
 	side = p.Fixed(lipgloss.Color(logoShadeANSI), lipgloss.Color(logoShadeANSI256), lipgloss.Color("#ffd7af"))
@@ -41,8 +38,6 @@ func logoInks(p ui.Painter) (face, side, terracotta lipgloss.Style) {
 	return face, side, terracotta
 }
 
-// Pre-sampled from the same approved artwork at terminal-cell resolutions.
-// The standard 32-column mark stays exact; resizes do not stretch its pixels.
 func logoRows(width int) []logoRow {
 	switch width {
 	case 16:
@@ -287,7 +282,6 @@ func (m model) renderLogo(width int) []string {
 			case upper == ' ' && lower == ' ':
 				output.WriteByte(' ')
 			case upper == lower:
-				// Background fill avoids the font-dependent gaps of full-block glyphs.
 				style := m.logoStyle(upper)
 				output.WriteString(style.Background(style.GetForeground()).Render(" "))
 			case upper == ' ':
@@ -327,7 +321,6 @@ func (m model) responsiveWelcome(width, height int) welcomeLayout {
 	if !m.isWelcomeOverview() {
 		return welcomeLayout{}
 	}
-	// Extra screen space belongs to the workspace, not a larger brand illustration.
 	maxWidth := min(maximumWelcomeLogoWidth, max(minimumWelcomeLogoWidth, width/5))
 	maxHeight := max(minimumWelcomeLogoHeight, (height-welcomeBottomGap)/2)
 	for _, size := range logoSizes() {
@@ -337,7 +330,6 @@ func (m model) responsiveWelcome(width, height int) welcomeLayout {
 		if size.width+welcomeColumnGap+minimumWelcomeMenuWidth <= width && size.height <= height-welcomeBottomGap {
 			return welcomeLayout{logo: size, gap: welcomeColumnGap}
 		}
-		// Keep the title and account full-width when a narrow menu needs the space.
 		if size.width+compactWelcomeColumnGap+minimumCompactMenuWidth <= width && size.height <= height-welcomeHeaderHeight-welcomeBottomGap {
 			return welcomeLayout{logo: size, gap: compactWelcomeColumnGap, headerAbove: true}
 		}

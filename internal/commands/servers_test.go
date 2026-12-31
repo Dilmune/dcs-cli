@@ -126,8 +126,6 @@ func TestServersListUnauthenticated(t *testing.T) {
 	assert.ErrorIs(t, err, client.ErrNotAuthenticated)
 }
 
-// The server response shape: the installedSoftware map carries true or a
-// version, and five runtimes keep columns of their own.
 func softwareFixtureServer(extra map[string]any) map[string]any {
 	server := map[string]any{
 		"id": "srv-1", "name": "fixture-web", "status": "active",

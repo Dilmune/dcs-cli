@@ -16,14 +16,10 @@ type styles struct {
 	asciiLogo                                            bool
 }
 
-// Colors come from the ui token table; the workspace owns nothing but the
-// logo inks. The user's background and body color stay intact.
 func newStyles(out io.Writer, mode ui.Mode, plain bool) styles {
 	return workspaceStyles(ui.NewPainter(ui.TerminalProfile(out, plain)), mode)
 }
 
-// workspaceStyles takes the mode ui.Init resolved and a painter for its own
-// output, so the workspace never queries the terminal a second time.
 func workspaceStyles(p ui.Painter, mode ui.Mode) styles {
 	t := ui.Palette(mode)
 	face, side, terracotta := logoInks(p)
@@ -33,8 +29,6 @@ func workspaceStyles(p ui.Painter, mode ui.Mode) styles {
 		selected: p.Emphasize(p.Token(t.Accent)), asciiLogo: p.Bare()}
 }
 
-// status renders glyph plus word in the workspace's own styles so its profile
-// and mode apply; ui.Status would use the process-wide ones.
 func (s styles) status(word string) string {
 	if word == "" {
 		return ""
@@ -56,13 +50,8 @@ func (s styles) tone(tone ui.Tone) lipgloss.Style {
 	}
 }
 
-// keyValueIndent is the value column: the 12-cell label plus the two-space gap.
 const keyValueIndent = 12 + 2
 
-// keyValueLines follows the plain-output rule: muted label right-aligned in
-// the 12-cell column, two spaces, unstyled value. A value longer than the
-// remaining width wraps under its own column instead of falling back to the
-// label column. Empty values return nil.
 func (s styles) keyValueLines(f Field, width int) []string {
 	if f.Value == "" {
 		return nil
@@ -80,7 +69,6 @@ func (s styles) keyValueLines(f Field, width int) []string {
 	return lines
 }
 
-// subtitle is the muted line under a title: "● active · hetzner · hel1".
 func (s styles) subtitle(item Item) string {
 	if item.Status == "" {
 		return s.muted.Render(item.Description)

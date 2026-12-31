@@ -11,8 +11,6 @@ import (
 	"github.com/charmbracelet/colorprofile"
 )
 
-// Mode is the resolved color mode. Tokens are picked once per process from
-// the table in docs/DESIGN.md; body text always keeps the terminal foreground.
 type Mode string
 
 const (
@@ -22,7 +20,6 @@ const (
 	ModeDark  Mode = "dark"
 )
 
-// Tokens holds the six semantic colors for one mode.
 type Tokens struct {
 	Accent, Muted, Divider, Success, Warning, Danger color.Color
 }
@@ -32,8 +29,6 @@ const (
 	accentChroma = .16
 )
 
-// Palette returns the OKLCH tokens for a mode, converted to sRGB at this
-// boundary and nowhere else.
 func Palette(mode Mode) Tokens {
 	switch mode {
 	case ModeLight:
@@ -66,24 +61,14 @@ func Palette(mode Mode) Tokens {
 	}
 }
 
-// HasDarkBackground reports whether the mode's tokens are drawn for a dark
-// background. Like Palette, anything but light or dim is dark.
 func (m Mode) HasDarkBackground() bool {
 	return m != ModeLight && m != ModeDim
 }
 
-// Painter builds styles for one output. It carries how much color that output
-// can show, resolved once from the environment and from whether the output is
-// a terminal, never from a query, so plain output and an explicit --theme stay
-// silent.
 type Painter struct{ profile colorprofile.Profile }
 
-// NewPainter builds a painter for a profile the caller already resolved.
 func NewPainter(p colorprofile.Profile) Painter { return Painter{profile: p} }
 
-// TerminalProfile reports how much color an output can show. Plain output
-// shows nothing at all, which is how --no-color and NO_COLOR drop every escape
-// sequence without touching the layout.
 func TerminalProfile(out io.Writer, plainOutput bool) colorprofile.Profile {
 	if plainOutput {
 		return colorprofile.NoTTY
@@ -96,12 +81,6 @@ func TerminalProfile(out io.Writer, plainOutput bool) colorprofile.Profile {
 	return profile
 }
 
-// tmuxCarriesTrueColor reports whether COLORTERM's 24-bit announcement still
-// holds inside tmux. colorprofile discards COLORTERM for a tmux or screen
-// TERM, which costs every token 16 million colors down to 256. Measured on
-// tmux 3.7b a pane stores the exact 24-bit triple and forwards it to its
-// client, so the announcement holds; GNU Screen, which sets no TMUX, keeps the
-// downgrade it needs.
 func tmuxCarriesTrueColor(env []string) bool {
 	var inTmux, announced bool
 	for _, entry := range env {
@@ -119,25 +98,16 @@ func tmuxCarriesTrueColor(env []string) bool {
 	return inTmux && announced
 }
 
-// Token renders text in one palette token, downgraded to what the output can
-// show. An output with no color renders bare text.
 func (p Painter) Token(c color.Color) lipgloss.Style {
 	return styleFor(p.profile.Convert(c))
 }
 
-// Fixed picks the cell of a fixed terminal palette that matches what the
-// output can show. The workspace logo is the only artwork specified that way.
 func (p Painter) Fixed(ansi, ansi256, truecolor color.Color) lipgloss.Style {
 	return styleFor(lipgloss.Complete(p.profile)(ansi, ansi256, truecolor))
 }
 
-// Bold is the only emphasis docs/DESIGN.md allows, and it leaves with the
-// color when the output carries no escape sequences.
 func (p Painter) Bold() lipgloss.Style { return p.Emphasize(lipgloss.NewStyle()) }
 
-// Emphasize adds bold to a style already carrying a token. Plain output has to
-// keep every escape sequence out, an attribute as much as a color, so there it
-// returns the style untouched.
 func (p Painter) Emphasize(s lipgloss.Style) lipgloss.Style {
 	if p.Bare() {
 		return s
@@ -145,7 +115,6 @@ func (p Painter) Emphasize(s lipgloss.Style) lipgloss.Style {
 	return s.Bold(true)
 }
 
-// Bare reports whether this output renders text with no escape sequence at all.
 func (p Painter) Bare() bool { return p.profile <= colorprofile.ASCII }
 
 func styleFor(c color.Color) lipgloss.Style {
@@ -155,8 +124,6 @@ func styleFor(c color.Color) lipgloss.Style {
 	return lipgloss.NewStyle().Foreground(c)
 }
 
-// Styles default to dark so output before Init (tests, early errors) still
-// resolves to a token; Init rebuilds them for the resolved mode.
 var (
 	mode    = ModeDark
 	plain   bool
@@ -175,17 +142,11 @@ var (
 	bannerGradient = accentGradient(bannerGradientSteps, bannerGradientMinL, bannerGradientMaxL)
 )
 
-// Init resolves the color mode once for the process. Explicit theme wins,
-// then the terminal background, then dark. --no-color, NO_COLOR, a non-TTY
-// stdout and --quiet all disable escape sequences without changing layout.
 func Init(theme string, noColor bool) {
 	plainOutput := noColor || isNoColor() || !IsTerminal() || quiet
 	initMode(Mode(theme), NewPainter(TerminalProfile(os.Stdout, plainOutput)), detectDarkBackground)
 }
 
-// detectDarkBackground asks the terminal what it is drawing on. Only auto on a
-// real terminal reaches it; a terminal that never answers costs the query its
-// two-second timeout and then reads as dark.
 func detectDarkBackground() bool {
 	return lipgloss.HasDarkBackground(os.Stdin, os.Stdout)
 }
@@ -199,8 +160,6 @@ func initMode(theme Mode, p Painter, detectDark func() bool) {
 	applyMode(ResolveMode(theme, detectDark))
 }
 
-// ResolveMode maps a theme flag to a concrete mode. detectDark is only
-// consulted for auto so tests and plain output never query the terminal.
 func ResolveMode(theme Mode, detectDark func() bool) Mode {
 	switch theme {
 	case ModeLight, ModeDim, ModeDark:
@@ -212,10 +171,8 @@ func ResolveMode(theme Mode, detectDark func() bool) Mode {
 	return ModeDark
 }
 
-// CurrentMode reports the mode chosen by Init.
 func CurrentMode() Mode { return mode }
 
-// IsPlain reports whether Init disabled escape sequences.
 func IsPlain() bool { return plain }
 
 func applyMode(m Mode) {
@@ -275,7 +232,6 @@ func srgb(v float64) uint8 {
 	return uint8(math.Round(max(0, min(1, v)) * 255))
 }
 
-// Resource statuses.
 const (
 	StatusActive       = "active"
 	StatusRunning      = "running"
@@ -300,14 +256,12 @@ const (
 	StatusDeleted      = "deleted"
 )
 
-// Billing statuses.
 const (
 	BillingGracePeriod = "grace_period"
 	BillingSuspended   = StatusSuspended
 	BillingDelinquent  = StatusDelinquent
 )
 
-// Event types used in log/event display.
 const (
 	EventError         = "error"
 	EventSuccess       = "success"
@@ -317,7 +271,6 @@ const (
 	EventStatusChanged = "status_changed"
 )
 
-// Status glyphs. The glyph carries the meaning so --no-color loses nothing.
 const (
 	GlyphHealthy    = "●"
 	GlyphInProgress = "◐"
@@ -326,8 +279,6 @@ const (
 	GlyphGone       = "·"
 )
 
-// Tone names the token a status renders in. Callers with their own renderer
-// (the workspace) map it to their styles so mode resolution stays in one place.
 type Tone uint8
 
 const (
@@ -337,8 +288,6 @@ const (
 	ToneDanger
 )
 
-// Status renders a status as glyph plus word in the matching token. An empty
-// status renders nothing so key-value rows can hide it.
 func Status(status string) string {
 	if status == "" {
 		return ""
@@ -347,8 +296,6 @@ func Status(status string) string {
 	return toneStyle(tone).Render(glyph + " " + status)
 }
 
-// StatusGlyph maps a status word to its glyph and tone. Unknown words read as
-// gone rather than healthy so a new API state never looks fine by accident.
 func StatusGlyph(status string) (string, Tone) {
 	switch status {
 	case StatusActive, StatusRunning, StatusDeployed, StatusCompleted, StatusSuccess, StatusEnabled:
@@ -379,9 +326,6 @@ func toneStyle(tone Tone) lipgloss.Style {
 	}
 }
 
-// WithStatusColumns returns a copy of rows with the given columns rendered
-// through Status. Callers hand the plain rows to PrintFormatted first so CSV
-// keeps the bare word.
 func WithStatusColumns(rows [][]string, cols ...int) [][]string {
 	out := make([][]string, len(rows))
 	for i, row := range rows {

@@ -93,8 +93,6 @@ func TestListViewRightPaneUsesTheKeyValueBlock(t *testing.T) {
 	assert.Contains(t, m.render(), "\n   ● active · hetzner · hel1", "the stacked layout keeps the glyph on the subtitle")
 }
 
-// Bubble Tea v2 takes the alternate screen from the view, so losing the field
-// would silently move the workspace into the user's scrollback.
 func TestViewDeclaresTheAlternateScreenAndHidesTheCursor(t *testing.T) {
 	m := testModel()
 	m.width, m.height = 80, 24
@@ -115,15 +113,11 @@ func TestSearchMatchesTheStatusWord(t *testing.T) {
 	require.Len(t, m.results(), 1, "the status word left the description and must still be searchable")
 }
 
-// seqFor is the escape a painter emits for a token, taken from the painter
-// itself so the profile it holds decides the form.
 func seqFor(p ui.Painter, c color.Color) string {
 	rendered := p.Token(c).Render("x")
 	return strings.TrimSuffix(strings.SplitN(rendered, "x", 2)[0], "m")
 }
 
-// The workspace renders in the mode it is given; a status must take that
-// mode's token, not the process-wide ui styles that default to dark.
 func TestStatusAndLabelsUseTheWorkspaceRendererTokens(t *testing.T) {
 	for _, mode := range []ui.Mode{ui.ModeLight, ui.ModeDim, ui.ModeDark} {
 		t.Run(string(mode), func(t *testing.T) {
@@ -149,8 +143,6 @@ func TestStatusAndLabelsUseTheWorkspaceRendererTokens(t *testing.T) {
 	}
 }
 
-// The workspace draws in the mode ui.Init resolved, so building its styles
-// must write nothing to the output. A background query would write.
 func TestWorkspaceStylesNeverQueryTheTerminal(t *testing.T) {
 	for _, mode := range []ui.Mode{ui.ModeLight, ui.ModeDim, ui.ModeDark} {
 		for _, plain := range []bool{false, true} {
@@ -219,8 +211,6 @@ func TestListViewSitePickerShowsPurposeNotServerReference(t *testing.T) {
 	assert.NotContains(t, view, "Status  ●", "the picker carries no server inspection fields")
 }
 
-// goldenStyles pins the terminal's color support for one recording, so a
-// golden is the same bytes on any machine.
 func goldenStyles(mode ui.Mode, plain bool) styles {
 	profile := colorprofile.TrueColor
 	if plain {

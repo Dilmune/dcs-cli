@@ -8,7 +8,6 @@ import (
 	"github.com/dilmune/dcs-cli/internal/client"
 )
 
-// completeServerNames returns server names for shell completion.
 func completeServerNames(cmd *cobra.Command, args []string, toComplete string) ([]string, cobra.ShellCompDirective) {
 	if len(args) > 0 {
 		return nil, cobra.ShellCompDirectiveNoFileComp
@@ -35,8 +34,6 @@ func completeServerNames(cmd *cobra.Command, args []string, toComplete string) (
 	return names, cobra.ShellCompDirectiveNoFileComp
 }
 
-// completeSiteNames returns site domains for shell completion.
-// It requires a --server flag to resolve the server first.
 func completeSiteNames(cmd *cobra.Command, args []string, toComplete string) ([]string, cobra.ShellCompDirective) {
 	if len(args) > 0 {
 		return nil, cobra.ShellCompDirectiveNoFileComp

@@ -10,10 +10,6 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
-// bubbles v2 takes lipgloss v2 styles, so the accent reaches the spinner
-// through the same painter as every other surface instead of being converted
-// for a second renderer. Plain output therefore loses the escape sequences
-// here for the same reason it loses them everywhere else.
 func TestSpinnerDrawsTheAccentTokenOfTheResolvedMode(t *testing.T) {
 	for _, mode := range []Mode{ModeLight, ModeDim, ModeDark} {
 		for _, plainOutput := range []bool{false, true} {
@@ -30,7 +26,6 @@ func TestSpinnerDrawsTheAccentTokenOfTheResolvedMode(t *testing.T) {
 	}
 }
 
-// docs/DESIGN.md "Motion and timing": spinner frame interval 80ms.
 func TestSpinnerKeepsTheDesignFrameInterval(t *testing.T) {
 	m := newSpinnerModel("Creating server")
 	assert.Equal(t, 80*time.Millisecond, m.spinner.Spinner.FPS)

@@ -16,8 +16,6 @@ func sampleStats() map[string]any {
 	return map[string]any{"totalServers": 3, "totalSites": 1, "totalDatabases": 0, "totalDeployments": 7}
 }
 
-// NewRootCmd rebinds the persistent flags, which resets the output globals,
-// so JSON mode is switched on after the tree exists.
 func runStatus(t *testing.T, jsonMode bool) string {
 	t.Helper()
 	root := NewRootCmd()

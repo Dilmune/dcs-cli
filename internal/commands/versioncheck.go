@@ -21,8 +21,6 @@ const (
 	versionCheckMaxAge = 24 * time.Hour
 )
 
-// versionCheckURL is a variable only so the command tests can point the
-// background check at a local server; nothing a user runs can change it.
 var versionCheckURL = "https://api.github.com/repos/dilmune/dcs-cli/releases/latest"
 
 type versionCheckResult struct {
@@ -30,8 +28,6 @@ type versionCheckResult struct {
 	CheckedAt     time.Time `json:"checked_at"`
 }
 
-// checkVersionInBackground starts a non-blocking version check.
-// The result is printed after command execution via printVersionWarning.
 var latestVersionCh = make(chan string, 1)
 
 func checkVersionInBackground() {
@@ -73,7 +69,6 @@ func isNewerVersion(current, latest string) bool {
 func getLatestVersion() (string, error) {
 	cachePath := filepath.Join(config.Dir(), versionCheckFile)
 
-	// Check cache first
 	if data, err := os.ReadFile(cachePath); err == nil {
 		var cached versionCheckResult
 		if json.Unmarshal(data, &cached) == nil && time.Since(cached.CheckedAt) < versionCheckMaxAge {
@@ -81,7 +76,6 @@ func getLatestVersion() (string, error) {
 		}
 	}
 
-	// Fetch from GitHub
 	httpClient := &http.Client{Timeout: 3 * time.Second}
 	resp, err := httpClient.Get(versionCheckURL) //nolint:gosec
 	if err != nil {
@@ -100,7 +94,6 @@ func getLatestVersion() (string, error) {
 		return "", fmt.Errorf("parse version response: %w", err)
 	}
 
-	// Cache result
 	result := versionCheckResult{
 		LatestVersion: release.TagName,
 		CheckedAt:     time.Now(),

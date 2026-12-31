@@ -461,9 +461,6 @@ func TestStorageInterruptedDownloadPreservesDestination(t *testing.T) {
 	}
 }
 
-// The legacy listing's name is whatever another org member stored, so without
-// --output the download must land in the working directory under its last path
-// element, or not at all.
 func TestStorageDownloadWithoutOutputStaysInWorkingDirectory(t *testing.T) {
 	const contents = "attacker bytes"
 	tests := []struct {
@@ -497,7 +494,6 @@ func TestStorageDownloadWithoutOutputStaysInWorkingDirectory(t *testing.T) {
 			require.NoError(t, os.MkdirAll(work, 0o755))
 			remote := tt.remote
 			if tt.absolute {
-				// Aimed inside the test root so a regression cannot write to a real path.
 				remote = filepath.Join(root, remote)
 				require.NoError(t, os.MkdirAll(filepath.Dir(remote), 0o755))
 			}
@@ -575,8 +571,6 @@ func TestStorageRefusedNameDownloadsWithOutput(t *testing.T) {
 	assert.Equal(t, contents, string(got))
 }
 
-// Without --output the destination is a name another org member chose, so an
-// existing entry under that name is never replaced unless --force says so.
 func TestStorageDownloadDoesNotReplaceWithoutForce(t *testing.T) {
 	const contents = "remote bytes"
 	var blobRequests int
@@ -713,8 +707,6 @@ func TestStorageDownloadDoesNotReplaceWithoutForce(t *testing.T) {
 	})
 }
 
-// The early check in the command only spares a transfer. This is the step that
-// must hold when the name appears after that check.
 func TestSaveStorageDownloadNeverReplacesWithoutForce(t *testing.T) {
 	plants := map[string]func(t *testing.T, dest string){
 		"file": func(t *testing.T, dest string) {

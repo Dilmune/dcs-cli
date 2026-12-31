@@ -167,8 +167,6 @@ func TestLogoutNotAuthenticated(t *testing.T) {
 	assert.Contains(t, out, "Not currently authenticated")
 }
 
-// End to end through the root: the key comes from the environment, the API
-// rejects it, and the error names the variable instead of 'dcs login'.
 func TestRejectedEnvironmentKeyNamesTheVariable(t *testing.T) {
 	t.Cleanup(setupTest(t, newMockAPI()))
 	api := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -179,8 +177,6 @@ func TestRejectedEnvironmentKeyNamesTheVariable(t *testing.T) {
 	dir := t.TempDir()
 	t.Setenv("DCS_CONFIG_DIR", dir)
 	t.Setenv("DCS_API_URL", api.URL)
-	// A fresh cached answer keeps the root's background version check off
-	// the network for this test.
 	cached, err := json.Marshal(versionCheckResult{LatestVersion: "v0.0.0", CheckedAt: time.Now()})
 	require.NoError(t, err)
 	require.NoError(t, os.WriteFile(filepath.Join(dir, versionCheckFile), cached, 0o600))

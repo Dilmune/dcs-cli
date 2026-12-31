@@ -63,9 +63,6 @@ func newStatusCmd() *cobra.Command {
 	}
 }
 
-// An API-key login caches an empty user, so the account line reads the live
-// identity in that case. It is decoration: a failed lookup hides the row
-// rather than failing the overview.
 func statusAccount(ctx context.Context) string {
 	if cfg.User != nil && hasAuthenticatedIdentity(*cfg.User) {
 		return cfg.User.DisplayName()

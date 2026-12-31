@@ -117,7 +117,6 @@ const (
 	backupStatusColumn   = 1
 )
 
-// Only NAME may shrink in the database list; every backup column has a known shape.
 var (
 	databaseListFixedColumns = []bool{false, true, true, true}
 	backupListFixedColumns   = []bool{true, true, true, true, true}
@@ -704,8 +703,6 @@ func formatBytes(b int64) string {
 	}
 }
 
-// resolveBackup accepts the short ID 'dcs db backups' prints, and only a
-// backup of this database. The API looks backups up by their full UUID only.
 func resolveBackup(serverID string, db *Database, input string) (*DBBackup, error) {
 	backupLookup := lookup[DBBackup]{
 		kind:     "backup",

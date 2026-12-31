@@ -21,11 +21,6 @@ import (
 	"github.com/dilmune/dcs-cli/internal/ui"
 )
 
-// TestMain keeps every test in this package away from the developer's own
-// CLI state and from the internet, including tests written later that never
-// think about either. A test that reaches the root command's hooks loads the
-// configuration, which can hold an API key, and starts the background
-// version check against GitHub.
 func TestMain(m *testing.M) {
 	os.Exit(runIsolated(m))
 }
@@ -49,8 +44,6 @@ func runIsolated(m *testing.M) int {
 
 	keyring.MockInit()
 
-	// An error answer writes no cache file, so a check that outlives its test
-	// cannot race that test's temporary directory cleanup.
 	releases := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		w.WriteHeader(http.StatusServiceUnavailable)
 	}))
@@ -60,7 +53,6 @@ func runIsolated(m *testing.M) int {
 	return m.Run()
 }
 
-// mockAPI provides a mock DCS API server for command tests.
 type mockAPI struct {
 	routes map[string]mockRoute
 }
@@ -74,7 +66,6 @@ func newMockAPI() *mockAPI {
 	return &mockAPI{routes: make(map[string]mockRoute)}
 }
 
-// on registers a handler that returns a JSON API response.
 func (m *mockAPI) on(method, path string, status int, data any) {
 	m.routes[method+" "+path] = mockRoute{status: status, data: data}
 }
@@ -101,8 +92,6 @@ func (m *mockAPI) handler() http.Handler {
 	})
 }
 
-// setupTest creates a mock API server and configures the package globals.
-// Returns a cleanup function that must be deferred.
 func setupTest(t *testing.T, api *mockAPI) func() {
 	t.Helper()
 
@@ -139,21 +128,16 @@ func setupTest(t *testing.T, api *mockAPI) func() {
 	}
 }
 
-// captureStdout captures stdout during fn execution.
 func captureStdout(t *testing.T, fn func()) string {
 	t.Helper()
 	return captureFile(t, &os.Stdout, fn)
 }
 
-// captureStderr captures stderr during fn execution.
 func captureStderr(t *testing.T, fn func()) string {
 	t.Helper()
 	return captureFile(t, &os.Stderr, fn)
 }
 
-// captureFile reads the pipe while fn writes to it. A pipe holds 64 KiB on
-// Linux and less on Windows; reading only after fn returns blocks fn forever
-// once its output passes that.
 func captureFile(t *testing.T, target **os.File, fn func()) string {
 	t.Helper()
 	r, w, err := os.Pipe()
@@ -176,14 +160,12 @@ func captureFile(t *testing.T, target **os.File, fn func()) string {
 	return output
 }
 
-// setJSONOutput enables JSON output mode for tests.
 func setJSONOutput() {
 	jsonOutput = true
 	outputFormat = ui.FormatJSON
 	ui.SetOutputFormat(ui.FormatJSON)
 }
 
-// sampleServers returns test server data.
 func sampleServers() []Server {
 	return []Server{
 		{ID: "srv-1", Name: "prod-web", Status: "active", Provider: "hetzner", Region: "nbg1", Tier: "cx21", IPv4: "203.0.113.1", CreatedAt: "2026-03-01"},
@@ -191,7 +173,6 @@ func sampleServers() []Server {
 	}
 }
 
-// sampleSites returns test site data.
 func sampleSites() []Site {
 	return []Site{
 		{ID: "site-1", Domain: "app.example.com", ProjectType: "node", Status: "deployed", SSLEnabled: true, GitRepo: "git@github.com:user/app.git", GitBranch: "main", CreatedAt: "2026-03-01"},
@@ -199,7 +180,6 @@ func sampleSites() []Site {
 	}
 }
 
-// sampleDatabases returns test database data.
 func sampleDatabases() []Database {
 	return []Database{
 		{ID: "db-1", Name: "myapp_prod", Type: "postgres", Status: "active", CreatedAt: "2026-03-01"},
@@ -207,9 +187,6 @@ func sampleDatabases() []Database {
 	}
 }
 
-// The helper is driven through a variable of its own rather than os.Stdout:
-// if the drain ever regresses, only this pipe blocks, and the test runner can
-// still print the failure.
 func TestCaptureDrainsPastThePipeBuffer(t *testing.T) {
 	const size = 1 << 20
 	var stream *os.File

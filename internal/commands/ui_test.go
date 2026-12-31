@@ -29,7 +29,6 @@ func TestUIRejectsScriptModesBeforeCredentialsOrWelcomeState(t *testing.T) {
 		t.Run(strings.Join(tc.args, " "), func(t *testing.T) {
 			dir := t.TempDir()
 			t.Setenv("DCS_CONFIG_DIR", dir)
-			// Invalid config would emit a parse warning if the parent hook ran.
 			require.NoError(t, os.WriteFile(filepath.Join(dir, "config.json"), []byte("invalid"), 0600))
 			root := NewRootCmd()
 			var out bytes.Buffer

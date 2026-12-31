@@ -87,8 +87,6 @@ func newLoginCmd() *cobra.Command {
 	}
 }
 
-// apiKeyEnvHint is how a script authenticates: login has no flag that takes
-// the key, and the environment variable is read on every command.
 const apiKeyEnvHint = "Set the DCS_API_KEY environment variable to use an API key without a terminal."
 
 func newLogoutCmd() *cobra.Command {

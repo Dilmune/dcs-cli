@@ -39,9 +39,6 @@ func Run(ctx context.Context, opts Options) error {
 	return nil
 }
 
-// The renderer is given the profile the styles were built from. Left to detect
-// its own it disagrees inside tmux, where it ignores COLORTERM and asks tmux,
-// and quantizes every token to 256 colors.
 func programOptions(ctx context.Context, opts Options, profile colorprofile.Profile) []tea.ProgramOption {
 	return []tea.ProgramOption{
 		tea.WithContext(ctx),

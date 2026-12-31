@@ -24,8 +24,6 @@ const (
 	SSHUser                = "dilmune"
 )
 
-// Servers
-
 func PathServer(serverID string) string {
 	return fmt.Sprintf("%s/%s", PathServers, serverID)
 }
@@ -49,8 +47,6 @@ func PathServerUninstallSoftware(serverID string) string {
 func PathServerEvents(serverID string) string {
 	return fmt.Sprintf("%s/%s/events", PathServers, serverID)
 }
-
-// Sites
 
 func PathSites(serverID string) string {
 	return fmt.Sprintf("%s/%s/sites", PathServers, serverID)
@@ -88,8 +84,6 @@ func PathDeploymentRollback(serverID, siteID, deploymentID string) string {
 	return fmt.Sprintf("%s/%s/sites/%s/deployments/%s/rollback", PathServers, serverID, siteID, deploymentID)
 }
 
-// Databases
-
 func PathDatabases(serverID string) string {
 	return fmt.Sprintf("%s/%s/databases", PathServers, serverID)
 }
@@ -126,19 +120,13 @@ func PathDatabaseQuery(serverID, dbID string) string {
 	return fmt.Sprintf("%s/%s/databases/%s/query", PathServers, serverID, dbID)
 }
 
-// SSH Keys
-
 func PathSSHKey(keyID string) string {
 	return fmt.Sprintf("%s/%s", PathSSHKeys, keyID)
 }
 
-// API Keys
-
 func PathAPIKey(keyID string) string {
 	return fmt.Sprintf("%s/%s", PathAPIKeys, keyID)
 }
-
-// Storage
 
 func PathStorageFile(fileID string) string {
 	return fmt.Sprintf("%s/%s", PathStorageFiles, fileID)
@@ -172,8 +160,6 @@ func PathBucketObject(bucketID, key string) string {
 	return PathBucketObjects(bucketID) + "?key=" + url.QueryEscape(key)
 }
 
-// Firewall
-
 func PathFirewall(serverID string) string {
 	return fmt.Sprintf("%s/%s/firewall", PathServers, serverID)
 }
@@ -190,8 +176,6 @@ func PathFirewallToggle(serverID string) string {
 	return fmt.Sprintf("%s/%s/firewall/toggle", PathServers, serverID)
 }
 
-// Cron Jobs
-
 func PathCronJobs(serverID string) string {
 	return fmt.Sprintf("%s/%s/cron-jobs", PathServers, serverID)
 }
@@ -207,8 +191,6 @@ func PathCronJobRun(serverID, cronID string) string {
 func PathCronJobExecutions(serverID, cronID string) string {
 	return fmt.Sprintf("%s/%s/cron-jobs/%s/executions", PathServers, serverID, cronID)
 }
-
-// Daemons
 
 func PathDaemons(serverID string) string {
 	return fmt.Sprintf("%s/%s/daemons", PathServers, serverID)

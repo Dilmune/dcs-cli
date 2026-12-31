@@ -194,7 +194,6 @@ func newEnvSetCmd() *cobra.Command {
 				for key, value := range updates {
 					vars[key] = value
 				}
-				// The API replaces the entire map, as in the portal's environment editor.
 				_, err = apiClient.Put(cmd.Context(), client.PathSiteEnv(serverID, siteID), map[string]map[string]string{"vars": vars})
 				if err != nil {
 					return fmt.Errorf("update: %w", err)

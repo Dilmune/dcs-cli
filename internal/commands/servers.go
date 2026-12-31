@@ -54,8 +54,6 @@ func (s *Server) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
-// displaySize prefers the catalog-resolved label, falling back to the raw size
-// slug (or legacy tier) when the size can't be resolved.
 func (s Server) displaySize() string {
 	if s.SizeLabel != "" {
 		return s.SizeLabel
@@ -88,9 +86,6 @@ type catalogResponse struct {
 	SKUs []CatalogSKU `json:"skus"`
 }
 
-// sizeLabel renders a catalog SKU as a clean one-line picker option, e.g.
-// "2 GB RAM · 1 vCPU · 50 GB SSD · $15.00/mo". The RAM/vCPU lead mirrors the
-// server's domain.SizeLabel.
 func sizeLabel(s CatalogSKU) string {
 	mem := fmt.Sprintf("%d MB RAM", s.MemoryMB)
 	if s.MemoryMB >= 1024 {
@@ -119,7 +114,6 @@ func newServersCmd() *cobra.Command {
 	return cmd
 }
 
-// Only NAME and SIZE may shrink; the other columns have a known shape.
 var serverListFixedColumns = []bool{false, true, true, true, false, true}
 
 const serverStatusColumn = 1
@@ -226,7 +220,7 @@ func newServersCreateCmd() *cobra.Command {
 	}
 
 	cmd.Flags().StringVar(&name, "name", "", "Server name")
-	cmd.Flags().StringVar(&provider, "provider", "", "Cloud provider (hetzner, digitalocean, vultr)")
+	cmd.Flags().StringVar(&provider, "provider", "", "Cloud provider (hetzner, digitalocean, vultr, akamai)")
 	cmd.Flags().StringVar(&region, "region", "", "Region slug")
 	cmd.Flags().StringVar(&sku, "sku", "", "Catalog size SKU")
 	cmd.Flags().StringVar(&tier, "tier", "", "Legacy tier slug (deprecated; use --sku)")
@@ -661,14 +655,10 @@ func resolveServer(nameOrID string) (*Server, error) {
 	})
 }
 
-// addServerFlag registers --server so that an explicitly empty value is an
-// error. getServerID treats "not given" as "use the linked or default server",
-// and an empty value from an unset variable must not be read that way.
 func addServerFlag(cmd *cobra.Command, value *string) {
 	cmd.Flags().Var(&requiredValue{target: value, wanted: "server name or ID"}, serverFlagName, "Server name or ID")
 }
 
-// sshIntoServer resolves a server and starts an SSH session.
 func sshIntoServer(nameOrID string) error {
 	server, err := resolveServer(nameOrID)
 	if err != nil {
@@ -688,7 +678,6 @@ func sshIntoServer(nameOrID string) error {
 	return sshCmd.Run()
 }
 
-// selectServer prompts the user to pick a server if multiple exist, or uses the only one.
 func selectServer() (*Server, error) {
 	resp, err := apiClient.Get(context.Background(), client.PathServers, nil)
 	if err != nil {
@@ -728,7 +717,6 @@ func selectServer() (*Server, error) {
 	return serverMap[selected], nil
 }
 
-// getServerID returns a server ID from --server flag, .dcs.json, or interactive selection.
 func getServerID(serverFlag string) (string, error) {
 	if serverFlag != "" {
 		server, err := resolveServer(serverFlag)
@@ -738,18 +726,15 @@ func getServerID(serverFlag string) (string, error) {
 		return server.ID, nil
 	}
 
-	// Try .dcs.json
 	cwd, _ := os.Getwd()
 	if pc, err := loadProjectConfigQuiet(cwd); err == nil && pc.ServerID != "" {
 		return pc.ServerID, nil
 	}
 
-	// Try default
 	if cfg.DefaultServerID != "" {
 		return cfg.DefaultServerID, nil
 	}
 
-	// Interactive selection
 	server, err := selectServer()
 	if err != nil {
 		return "", ui.ExplainNonInteractive(err, serverFlagHint)

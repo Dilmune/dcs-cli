@@ -52,8 +52,6 @@ func withTrueColor(t *testing.T) {
 	applyMode(prevMode)
 }
 
-// testPainter pins how much color the styles carry, so a recorded byte is the
-// same on any machine.
 func testPainter(plainOutput bool) Painter {
 	if plainOutput {
 		return NewPainter(colorprofile.NoTTY)
@@ -90,12 +88,8 @@ func TestResolveMode(t *testing.T) {
 	}
 }
 
-// terminalRecorder stands in for a terminal that never answers: it keeps every
-// byte written to it, so a background query cannot go unnoticed.
 type terminalRecorder struct{ bytes.Buffer }
 
-// recordingDetector is a background detection that leaves the trace a real one
-// leaves: the query goes to the terminal before the answer comes back.
 func recordingDetector(tty io.Writer, detected bool, calls *int) func() bool {
 	return func() bool {
 		*calls++
@@ -168,9 +162,6 @@ func toRGB(c color.Color) rgb {
 	return rgb{int(r >> 8), int(g >> 8), int(b >> 8)}
 }
 
-// Golden sRGB values for the OKLCH table in docs/DESIGN.md, kept as decimal
-// triples so the hex grep stays clean. A change here is a change to the design
-// standard, not a refactor.
 func TestPalette_MatchesDesignTable(t *testing.T) {
 	tests := map[Mode][6]rgb{
 		ModeLight: {{161, 42, 7}, {95, 99, 106}, {225, 221, 216}, {5, 137, 62}, {171, 116, 0}, {204, 40, 39}},
@@ -265,8 +256,6 @@ func TestWithStatusColumns_CopiesAndLeavesInputPlain(t *testing.T) {
 	assert.Equal(t, "web-2", got[1][0])
 }
 
-// withStyles pins the palette and the terminal's color support for one test,
-// so a recorded golden is the same bytes on any machine.
 func withStyles(t *testing.T, m Mode, plainOutput bool) {
 	t.Helper()
 	prevPainter, prevPlain, prevMode := painter, plain, CurrentMode()
@@ -277,8 +266,6 @@ func withStyles(t *testing.T, m Mode, plainOutput bool) {
 	initMode(m, testPainter(plainOutput), nil)
 }
 
-// captureStdout collects what print writes to stdout. The reader runs while
-// print does, so output larger than the pipe buffer cannot deadlock it.
 func captureStdout(t *testing.T, print func()) string {
 	t.Helper()
 	r, w, err := os.Pipe()

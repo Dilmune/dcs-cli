@@ -70,8 +70,6 @@ func TestTmuxCarriesTrueColor(t *testing.T) {
 	}
 }
 
-// TTY_FORCE is colorprofile's own way to say "treat this writer as a terminal",
-// so these run the real detection rather than a stand-in for it.
 func TestTerminalProfile(t *testing.T) {
 	tests := []struct {
 		name        string

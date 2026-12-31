@@ -7,8 +7,6 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// One call per style the CLI prints with, so a golden covers the bytes a
-// terminal receives rather than the style object behind them.
 var goldenSamples = []struct {
 	name   string
 	render func() string
@@ -112,9 +110,6 @@ var goldenPlain = map[string]string{
 	"key value status":    "      Status  ● active",
 }
 
-// The bytes each style writes, per mode, with the terminal pinned to true
-// color so the recording is the same everywhere. A diff here is a color
-// change: read the token table in docs/DESIGN.md before accepting it.
 func TestGoldenStyleBytes(t *testing.T) {
 	tests := []struct {
 		name  string
@@ -140,10 +135,6 @@ func TestGoldenStyleBytes(t *testing.T) {
 	}
 }
 
-// ECMA-48 gives SGR a default parameter of 0, so CSI m and CSI 0 m are the
-// same instruction and every golden above ends in the shorter one. The byte
-// count is not the same, so the form is pinned here rather than left to drift
-// across all of them.
 func TestEveryStyleClosesWithTheDefaultSGRReset(t *testing.T) {
 	withStyles(t, ModeDark, false)
 	for _, sample := range goldenSamples {
@@ -153,8 +144,6 @@ func TestEveryStyleClosesWithTheDefaultSGRReset(t *testing.T) {
 	}
 }
 
-// Plain output is the one mode with no escape byte at all, and the command
-// list is the only surface that adds bold on top of a token style.
 func TestPrintCommands_PlainWritesNoEscapes(t *testing.T) {
 	withStyles(t, ModeDark, true)
 	assert.NotContains(t, captureStdout(t, PrintCommands), "\x1b")

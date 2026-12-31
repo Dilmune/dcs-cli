@@ -15,8 +15,6 @@ import (
 	"github.com/dilmune/dcs-cli/internal/ui"
 )
 
-// profileProbe quits on the color profile the program reports, which is the
-// only way to read back what the renderer was configured with.
 type profileProbe struct{ reported chan colorprofile.Profile }
 
 func (p profileProbe) Init() tea.Cmd { return nil }
@@ -31,10 +29,6 @@ func (p profileProbe) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 func (p profileProbe) View() tea.View { return tea.NewView("") }
 
-// The styles and the renderer must agree on how much color the output takes.
-// Bubble Tea detects its own profile when it is not told one, and inside tmux
-// that answer is ANSI256 where ours is TrueColor, so every token would be
-// quantized after the styles had already chosen it.
 func TestWorkspaceRunsInTheProfileItsStylesWereBuiltFrom(t *testing.T) {
 	for _, want := range []colorprofile.Profile{colorprofile.TrueColor, colorprofile.ANSI256, colorprofile.ANSI, colorprofile.NoTTY} {
 		t.Run(want.String(), func(t *testing.T) {
@@ -55,8 +49,6 @@ func TestWorkspaceRunsInTheProfileItsStylesWereBuiltFrom(t *testing.T) {
 	}
 }
 
-// Nothing in the workspace may re-detect: the model paints with the profile it
-// is handed, whatever the environment around it says.
 func TestWorkspaceModelPaintsWithTheProfileItIsGiven(t *testing.T) {
 	tests := []struct {
 		profile colorprofile.Profile

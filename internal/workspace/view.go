@@ -11,8 +11,6 @@ import (
 
 const commandReferenceLabel = "COMMAND REFERENCE · NOT EXECUTED"
 
-// Bubble Tea v2 has no alt-screen program option; it is a view field, so every
-// frame declares it.
 func (m model) View() tea.View {
 	view := tea.NewView(m.render())
 	view.AltScreen = true

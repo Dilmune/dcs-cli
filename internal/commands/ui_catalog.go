@@ -33,10 +33,6 @@ func uiCatalog(root *cobra.Command) workspace.Item {
 	}}
 }
 
-// An area built from one parent command (Databases, Storage) would otherwise
-// show a single entry and hide its subcommands behind a second Enter, while
-// Operations lists its commands directly. Lift the subcommands to the area's
-// first level and keep the parent guide first so its own help stays reachable.
 func promoteSingleCommand(area workspace.Item) workspace.Item {
 	if len(area.Children) != 1 || len(area.Children[0].Children) == 0 {
 		return area
@@ -48,7 +44,6 @@ func promoteSingleCommand(area workspace.Item) workspace.Item {
 	return area
 }
 
-// Derive references from Cobra so this workspace cannot invent a second CLI.
 func uiCommandGuide(cmd *cobra.Command) workspace.Item {
 	cmd.InheritedFlags()
 	item := workspace.Item{ID: cmd.CommandPath(), Title: cmd.CommandPath(), Description: cmd.Short, Command: cmd.UseLine()}

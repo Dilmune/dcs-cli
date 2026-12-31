@@ -34,8 +34,6 @@ var (
 )
 
 func NewRootCmd() *cobra.Command {
-	// Help lists each group in registration order so completion, docs, help
-	// and version close the Operations group as DESIGN.md requires.
 	cobra.EnableCommandSorting = false
 	root := &cobra.Command{
 		Use:   "dcs",
@@ -112,11 +110,6 @@ func NewRootCmd() *cobra.Command {
 	return root
 }
 
-// rejectUnknownSubcommands makes every command group fail on a word it does
-// not know. Cobra only checks for unknown commands at the root, so
-// 'dcs servers show x' printed help and exited 0, and a script read a wrong
-// guess as success. The check runs as argument validation, before any hook
-// loads the configuration or reaches the network.
 func rejectUnknownSubcommands(cmd *cobra.Command) {
 	for _, child := range cmd.Commands() {
 		if isCommandGroup(child) {
@@ -141,8 +134,6 @@ func noUnknownSubcommand(cmd *cobra.Command, args []string) error {
 	}
 }
 
-// showGroupHelp keeps 'dcs servers' and 'dcs servers help' printing the
-// group's help and exiting 0, as they did before the group became runnable.
 func showGroupHelp(cmd *cobra.Command, _ []string) error {
 	return cmd.Help()
 }
@@ -154,8 +145,6 @@ func addToGroup(root *cobra.Command, groupID string, cmds ...*cobra.Command) {
 	}
 }
 
-// newAPIClient builds the client for the loaded credentials, flagging a key
-// from DCS_API_KEY so a rejection does not send a script to 'dcs login'.
 func newAPIClient(settings *config.Config) *client.Client {
 	api := client.New(settings.APIURL, settings.APIKey)
 	api.SetKeyFromEnvironment(settings.APIKeyFromEnv)

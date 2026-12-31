@@ -150,8 +150,6 @@ func TestSitesSSLAlreadyEnabled(t *testing.T) {
 	assert.Contains(t, output, "already enabled")
 }
 
-// Two deployments share their first 8 characters, the short form the
-// deployments table prints; the third is unique on its short form.
 func sampleDeployments() []map[string]string {
 	return []map[string]string{
 		{"id": "a1b2c3d4-0000-4000-8000-000000000001", "status": "completed"},
@@ -233,8 +231,6 @@ func TestSitesRollback(t *testing.T) {
 	}
 }
 
-// The deployment lookup reads every page, so a short ID for an older
-// deployment, past the first hundred, still resolves.
 func TestSitesLogsResolvesAShortIDOnALaterPage(t *testing.T) {
 	deployments := make([]Deployment, 2*lookupPageSize+1)
 	for i := range deployments {

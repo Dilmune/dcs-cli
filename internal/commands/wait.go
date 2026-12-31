@@ -14,8 +14,6 @@ const (
 	waitTimeout      = 10 * time.Minute
 )
 
-// waitForCondition polls check at regular intervals until it returns true or an error.
-// In interactive mode, shows a spinner. In non-interactive mode, prints status to stderr.
 func waitForCondition(message string, check func() (done bool, err error)) error {
 	ctx, cancel := context.WithTimeout(context.Background(), waitTimeout)
 	defer cancel()

@@ -47,7 +47,6 @@ func plainLines(s string) []string {
 func TestRenderTable_FixedColumnsKeepTheirWidth(t *testing.T) {
 	headers := []string{"Name", "Status", "IPv4"}
 	rows := [][]string{{"a-very-long-server-name-that-overflows", "◐ provisioning", "203.0.113.1"}}
-	// 2 margin + (38+3) + (14+3) + (11+3) = 74 cells; ask for 60.
 	const termWidth = 60
 
 	out := renderTable(headers, rows, []bool{false, true, true}, termWidth)

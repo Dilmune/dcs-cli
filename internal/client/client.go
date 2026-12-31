@@ -13,8 +13,7 @@ import (
 	"time"
 )
 
-// Version is set via ldflags at build time.
-var Version = "3.10.0"
+var Version = "3.11.1"
 
 const (
 	bearerPrefix    = "Bearer "
@@ -26,7 +25,6 @@ const (
 	httpsScheme     = "https"
 )
 
-// Client is the DCS API HTTP client.
 type Client struct {
 	baseURL    string
 	apiKey     string
@@ -35,7 +33,6 @@ type Client struct {
 	keyFromEnv bool
 }
 
-// New creates a new API client.
 func New(baseURL, apiKey string) *Client {
 	timeout := defaultTimeout
 	if v := os.Getenv("DCS_TIMEOUT"); v != "" {
@@ -68,13 +65,10 @@ func isHTTPSDowngrade(previous, next *url.URL) bool {
 	return previous.Scheme == httpsScheme && next.Scheme == httpScheme
 }
 
-// SetDebug enables request/response logging to stderr.
 func (c *Client) SetDebug(debug bool) {
 	c.debug = debug
 }
 
-// SetKeyFromEnvironment marks the key as taken from DCS_API_KEY, which
-// changes the advice a rejected key gets.
 func (c *Client) SetKeyFromEnvironment(fromEnv bool) {
 	c.keyFromEnv = fromEnv
 }
@@ -153,7 +147,6 @@ func (c *Client) execute(ctx context.Context, method, rawURL string, bodyData []
 	resp, err := c.http.Do(req)
 	if err != nil {
 		if errors.Is(err, ErrInsecureRedirect) {
-			// Redirect errors wrap a destination URL, which may contain credentials.
 			return nil, false, fmt.Errorf("send API request: %w", ErrInsecureRedirect)
 		}
 		return nil, true, &CLIError{
@@ -235,7 +228,6 @@ func (c *Client) Delete(ctx context.Context, path string) (*APIResponse, error) 
 	return c.do(ctx, http.MethodDelete, path, nil, nil)
 }
 
-// Decode unmarshals the API response data into the given type.
 func Decode[T any](resp *APIResponse) (T, error) {
 	var result T
 	if err := json.Unmarshal(resp.Data, &result); err != nil {

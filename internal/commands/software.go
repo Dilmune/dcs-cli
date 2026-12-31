@@ -2,6 +2,7 @@ package commands
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"slices"
 	"strings"
@@ -27,10 +28,17 @@ func newSoftwareCmd() *cobra.Command {
 	return cmd
 }
 
+const apiCodePrerequisiteMissing = "SOFTWARE_PREREQUISITE_MISSING"
+
+type installSoftwareResult struct {
+	Queued []string `json:"queued"`
+}
+
 func newSoftwareInstallCmd() *cobra.Command {
 	var (
-		serverFlag string
-		version    string
+		serverFlag        string
+		version           string
+		withPrerequisites bool
 	)
 
 	cmd := &cobra.Command{
@@ -77,6 +85,7 @@ func newSoftwareInstallCmd() *cobra.Command {
 					huh.NewOption("Certbot (Let's Encrypt)", "certbot"),
 					huh.NewOption("Fail2Ban", "fail2ban"),
 					huh.NewOption("PM2", "pm2"),
+					huh.NewOption("Nginx (web server for sites)", "nginx"),
 				}
 
 				name, err = ui.SelectOption("Select software to install", softwareOptions)
@@ -85,15 +94,24 @@ func newSoftwareInstallCmd() *cobra.Command {
 				}
 			}
 
-			body := map[string]string{"software": name}
+			body := map[string]any{"software": name}
 			if version != "" {
 				body["version"] = version
 			}
+			if withPrerequisites {
+				body["with_prerequisites"] = true
+			}
 
+			var result installSoftwareResult
 			err = ui.RunWithSpinner(fmt.Sprintf("Installing %s...", name), func() error {
-				_, err := apiClient.Post(context.Background(), client.PathServerInstallSoftware(serverID), body)
+				resp, err := apiClient.Post(context.Background(), client.PathServerInstallSoftware(serverID), body)
 				if err != nil {
-					return fmt.Errorf("install: %w", err)
+					return fmt.Errorf("install: %w", withPrerequisitesSuggestion(err))
+				}
+				if len(resp.Data) > 0 {
+					if result, err = client.Decode[installSoftwareResult](resp); err != nil {
+						return fmt.Errorf("install: %w", err)
+					}
 				}
 				return nil
 			})
@@ -101,6 +119,11 @@ func newSoftwareInstallCmd() *cobra.Command {
 				return fmt.Errorf("Errorf: %w", err)
 			}
 
+			if len(result.Queued) > 1 {
+				ui.PrintSuccess(fmt.Sprintf("Installs enqueued in this order, each after the one before it succeeds: %s. Run 'dcs servers events' to track progress.",
+					strings.Join(result.Queued, ", ")))
+				return nil
+			}
 			ui.PrintSuccess(fmt.Sprintf("Installation of %s enqueued. Run 'dcs servers events' to track progress.", name))
 			return nil
 		},
@@ -108,7 +131,32 @@ func newSoftwareInstallCmd() *cobra.Command {
 
 	addServerFlag(cmd, &serverFlag)
 	cmd.Flags().StringVar(&version, "version", "", "Software version to install")
+	cmd.Flags().BoolVar(&withPrerequisites, "with-prerequisites", false,
+		"Also install the software it needs and the server lacks, first and in order (for example Docker before Ollama). Node.js and PHP need a version, so install those yourself")
 	return cmd
+}
+
+func withPrerequisitesSuggestion(err error) error {
+	var apiErr *client.APIError
+	if !errors.As(err, &apiErr) || apiErr.Code != apiCodePrerequisiteMissing {
+		return err
+	}
+	details, _ := apiErr.Details.(map[string]any)
+	items, _ := details["plan"].([]any)
+	plan := make([]string, 0, len(items))
+	for _, item := range items {
+		if software, ok := item.(string); ok {
+			plan = append(plan, software)
+		}
+	}
+	if len(plan) == 0 {
+		return err
+	}
+	return &client.CLIError{
+		Message:    apiErr.Message,
+		Suggestion: fmt.Sprintf("Run it again with --with-prerequisites to install %s in that order.", strings.Join(plan, ", then ")),
+		Err:        err,
+	}
 }
 
 func newSoftwareUninstallCmd() *cobra.Command {
@@ -230,10 +278,6 @@ const (
 	softwareRedis    = "redis"
 )
 
-// serverSoftware is the part of a server response that says what is
-// installed. PHP, Node.js, MySQL, PostgreSQL and Redis predate the
-// installedSoftware map and keep columns of their own; every other package is
-// a map entry whose value is true or the installed version.
 type serverSoftware struct {
 	Installed       map[string]any `json:"installedSoftware"`
 	PHPVersions     []string       `json:"phpVersions"`
@@ -252,8 +296,6 @@ func (p installedPackage) label() string {
 	return strings.TrimSpace(p.name + " " + p.version)
 }
 
-// packages lists what is installed under the names 'dcs software install'
-// and 'uninstall' take, sorted, one entry per PHP version.
 func (s serverSoftware) packages() []installedPackage {
 	var packages []installedPackage
 	for _, version := range s.PHPVersions {
@@ -285,8 +327,6 @@ func (s serverSoftware) packages() []installedPackage {
 	return packages
 }
 
-// names is the JSON shape of 'dcs software list': the package names, each
-// once, so a script can pass one straight to 'dcs software uninstall'.
 func (s serverSoftware) names() []string {
 	names := []string{}
 	for _, pkg := range s.packages() {

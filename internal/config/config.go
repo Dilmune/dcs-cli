@@ -22,8 +22,6 @@ func (u UserInfo) HasDisplayName() bool {
 	return strings.TrimSpace(u.Name) != ""
 }
 
-// DisplayName is what every surface prints as the account's name; the API
-// leaves Name empty for accounts that never set one, so the email stands in.
 func (u UserInfo) DisplayName() string {
 	if u.HasDisplayName() {
 		return u.Name
@@ -31,8 +29,6 @@ func (u UserInfo) DisplayName() string {
 	return u.Email
 }
 
-// AccountLine is the one-line identity shown where there is no room for
-// separate name and email rows.
 func (u UserInfo) AccountLine() string {
 	if u.HasDisplayName() {
 		return u.Name + accountSeparator + u.Email
@@ -53,12 +49,9 @@ type Config struct {
 	User            *UserInfo `json:"user,omitempty"`
 	DefaultServerID string    `json:"default_server_id,omitempty"`
 	UseKeychain     bool      `json:"use_keychain,omitempty"`
-	// APIKeyFromEnv records that DCS_API_KEY supplied the key, so a rejection
-	// can name the variable. It is never written to the config file.
-	APIKeyFromEnv bool `json:"-"`
+	APIKeyFromEnv   bool      `json:"-"`
 }
 
-// Load reads the config from disk, with env var and keychain overrides.
 func Load() *Config {
 	cfg := &Config{
 		APIURL: DefaultAPIURL,
@@ -88,8 +81,6 @@ func Load() *Config {
 	return cfg
 }
 
-// Save writes the config to disk. If keychain is enabled, stores the API key
-// in the OS keychain and omits it from the config file.
 func (c *Config) Save() error {
 	dir := Dir()
 	if err := os.MkdirAll(dir, 0700); err != nil {
@@ -115,12 +106,10 @@ func (c *Config) Save() error {
 	return nil
 }
 
-// IsAuthenticated returns true if an API key is configured.
 func (c *Config) IsAuthenticated() bool {
 	return c.APIKey != ""
 }
 
-// LoadProjectConfig reads .dcs.json from the given directory.
 func LoadProjectConfig(dir string) (*ProjectConfig, error) {
 	data, err := os.ReadFile(ProjectFilePath(dir))
 	if err != nil {
@@ -133,7 +122,6 @@ func LoadProjectConfig(dir string) (*ProjectConfig, error) {
 	return &pc, nil
 }
 
-// SaveProjectConfig writes .dcs.json to the given directory.
 func SaveProjectConfig(dir string, pc *ProjectConfig) error {
 	data, err := json.MarshalIndent(pc, "", "  ")
 	if err != nil {

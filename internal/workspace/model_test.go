@@ -38,8 +38,6 @@ func testModel() model {
 	return m
 }
 
-// settle runs a command, expanding batches, and returns every message it
-// produced; ticks are waited out so the caller sees them as the program would.
 func settle(t *testing.T, command tea.Cmd) []tea.Msg {
 	t.Helper()
 	require.NotNil(t, command)
@@ -73,14 +71,10 @@ func press(m model, key tea.KeyPressMsg) (model, tea.Cmd) {
 	return next.(model), cmd
 }
 
-// typed is the press a terminal sends for one printable character, space
-// included. named is a key that carries no text, ctrl a control combination.
 func typed(r rune) tea.KeyPressMsg { return tea.KeyPressMsg{Code: r, Text: string(r)} }
 func named(c rune) tea.KeyPressMsg { return tea.KeyPressMsg{Code: c} }
 func ctrl(r rune) tea.KeyPressMsg  { return tea.KeyPressMsg{Code: r, Mod: tea.ModCtrl} }
 
-// typeText types a run of characters. Bubble Tea v2 reports one press per
-// character where v1 batched a whole run into a single event.
 func typeText(m model, text string) (model, tea.Cmd) {
 	var commands []tea.Cmd
 	for _, r := range text {
@@ -242,7 +236,6 @@ func TestWorkspaceLoadsRefreshesAndCancelsStaleResults(t *testing.T) {
 func TestWorkspaceLoadingIndicatorWaitsForSlowReadsOnly(t *testing.T) {
 	m := testModel()
 	m, _ = press(m, typed('1'))
-	// The tick's timer starts inside load(), so the clock must start before Enter.
 	started := time.Now()
 	m, command := press(m, named(tea.KeyEnter))
 	require.True(t, m.pending)

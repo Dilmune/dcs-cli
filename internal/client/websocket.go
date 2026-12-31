@@ -9,21 +9,18 @@ import (
 	"github.com/gorilla/websocket"
 )
 
-// WebSocket message types (client → server).
 const (
 	WSTypeSubscribe   = "subscribe"
 	WSTypeUnsubscribe = "unsubscribe"
 	WSTypePing        = "ping"
 )
 
-// WebSocket message types (server → client).
 const (
 	WSTypeEvent = "event"
 	WSTypeError = "error"
 	WSTypePong  = "pong"
 )
 
-// WebSocket topic prefixes for building subscription topics.
 const (
 	WSTopicServer     = "server:"
 	WSTopicSite       = "site:"
@@ -35,7 +32,6 @@ const (
 	WSTopicDatabases  = ":databases"
 )
 
-// WSMessage represents a message from the server's WebSocket.
 type WSMessage struct {
 	Type    string          `json:"type"`
 	Topic   string          `json:"topic,omitempty"`
@@ -43,12 +39,10 @@ type WSMessage struct {
 	Payload json.RawMessage `json:"payload,omitempty"`
 }
 
-// WSConn wraps a gorilla/websocket connection with DCS auth.
 type WSConn struct {
 	conn *websocket.Conn
 }
 
-// DialWS connects to the DCS WebSocket endpoint with Bearer auth.
 func (c *Client) DialWS() (*WSConn, error) {
 	wsURL := strings.Replace(c.baseURL, "http://", "ws://", 1)
 	wsURL = strings.Replace(wsURL, "https://", "wss://", 1)
@@ -69,7 +63,6 @@ func (c *Client) DialWS() (*WSConn, error) {
 	return &WSConn{conn: conn}, nil
 }
 
-// Subscribe sends a subscription request for a topic.
 func (ws *WSConn) Subscribe(topic string) error {
 	msg := map[string]string{"type": WSTypeSubscribe, "topic": topic}
 	if err := ws.conn.WriteJSON(msg); err != nil {
@@ -78,7 +71,6 @@ func (ws *WSConn) Subscribe(topic string) error {
 	return nil
 }
 
-// Unsubscribe sends an unsubscription request for a topic.
 func (ws *WSConn) Unsubscribe(topic string) error {
 	msg := map[string]string{"type": WSTypeUnsubscribe, "topic": topic}
 	if err := ws.conn.WriteJSON(msg); err != nil {
@@ -87,7 +79,6 @@ func (ws *WSConn) Unsubscribe(topic string) error {
 	return nil
 }
 
-// ReadMessage reads the next message from the WebSocket.
 func (ws *WSConn) ReadMessage() (*WSMessage, error) {
 	var msg WSMessage
 	if err := ws.conn.ReadJSON(&msg); err != nil {
@@ -96,7 +87,6 @@ func (ws *WSConn) ReadMessage() (*WSMessage, error) {
 	return &msg, nil
 }
 
-// Ping sends a ping message to keep the connection alive.
 func (ws *WSConn) Ping() error {
 	msg := map[string]string{"type": WSTypePing}
 	if err := ws.conn.WriteJSON(msg); err != nil {
@@ -105,7 +95,6 @@ func (ws *WSConn) Ping() error {
 	return nil
 }
 
-// Close gracefully closes the WebSocket connection.
 func (ws *WSConn) Close() error {
 	return ws.conn.Close()
 }

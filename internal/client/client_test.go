@@ -94,8 +94,6 @@ func TestClient_Unauthorized(t *testing.T) {
 	assert.Contains(t, err.Error(), "dcs login")
 }
 
-// A key from DCS_API_KEY overrides whatever 'dcs login' stores, so sending
-// a rejected environment key to login leaves a script exactly where it was.
 func TestClient_UnauthorizedEnvironmentKey(t *testing.T) {
 	ts, c := newTestServer(t, func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusUnauthorized)

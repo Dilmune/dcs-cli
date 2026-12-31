@@ -36,7 +36,6 @@ func TestNewRootCmd_Structure(t *testing.T) {
 	assert.True(t, root.SilenceUsage)
 	assert.True(t, root.SilenceErrors)
 
-	// Verify key subcommands are registered
 	subcommands := make(map[string]bool)
 	for _, cmd := range root.Commands() {
 		subcommands[cmd.Name()] = true
@@ -104,8 +103,6 @@ func TestNewRootCmd_HelpGroupsInDesignOrder(t *testing.T) {
 	assert.Greater(t, strings.Index(operations, "\n  version "), strings.Index(operations, "\n  ui "))
 }
 
-// Every group in the real tree is checked, so a group added later cannot go
-// back to printing help and exiting 0 on a word it does not know.
 func TestCommandGroupsRejectUnknownSubcommands(t *testing.T) {
 	var groups [][]string
 	var walk func(cmd *cobra.Command, path []string)
@@ -126,8 +123,6 @@ func TestCommandGroupsRejectUnknownSubcommands(t *testing.T) {
 	for _, path := range groups {
 		name := "dcs " + strings.Join(path, " ")
 		t.Run(name, func(t *testing.T) {
-			// If the check ever stops firing, the root hooks run against the
-			// empty configuration TestMain provides.
 			t.Cleanup(setupTest(t, newMockAPI()))
 			root := NewRootCmd()
 			found, _, err := root.Find(append(append([]string{}, path...), unknown))

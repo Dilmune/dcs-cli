@@ -155,7 +155,6 @@ func newStorageUploadCmd() *cobra.Command {
 				return fmt.Errorf("request presigned URL: %w", err)
 			}
 
-			// Step 2: Upload file directly to presigned URL
 			f, err := os.Open(localPath)
 			if err != nil {
 				return fmt.Errorf("open file: %w", err)
@@ -235,7 +234,6 @@ func newStorageDownloadCmd() *cobra.Command {
 				}
 			}
 			if !replace {
-				// Only spares the transfer; saveStorageDownload is what refuses.
 				if _, err := os.Lstat(dest); err == nil {
 					return existingDownloadError(dest)
 				}
@@ -279,10 +277,6 @@ func newStorageDownloadCmd() *cobra.Command {
 	return cmd
 }
 
-// localDownloadName turns a remote name into a file in the working directory.
-// The name is server data another org member chose, so it never gets to pick a
-// directory, and a name that would rewrite the terminal or read differently
-// from its bytes is refused.
 func localDownloadName(remote string) (string, error) {
 	name := filepath.Base(remote)
 	if name == "." || !filepath.IsLocal(name) || strings.ContainsFunc(name, isUnsafeNameRune) {
@@ -291,8 +285,6 @@ func localDownloadName(remote string) (string, error) {
 	return name, nil
 }
 
-// isUnsafeNameRune leaves other format characters alone: ZWJ, ZWNJ, LRM and
-// RLM are ordinary in Arabic, Persian and emoji names.
 func isUnsafeNameRune(r rune) bool {
 	return unicode.IsControl(r) || (r >= '\u202A' && r <= '\u202E') || (r >= '\u2066' && r <= '\u2069')
 }
@@ -304,10 +296,7 @@ func existingDownloadError(dest string) error {
 	return fmt.Errorf("%q already exists; pass --force to replace it or --output to save elsewhere", dest)
 }
 
-// link is os.Link outside tests; it is a parameter so a test can make the name
-// appear at the last moment, which is the case the hard link exists for.
 func saveStorageDownload(dest string, body io.Reader, replace bool, link func(oldname, newname string) error) (int64, error) {
-	// Keep an existing destination intact until the complete transfer is closed.
 	out, err := os.CreateTemp(filepath.Dir(dest), ".dcs-download-*")
 	if err != nil {
 		return 0, fmt.Errorf("create temporary download: %w", err)
@@ -328,9 +317,6 @@ func saveStorageDownload(dest string, body io.Reader, replace bool, link func(ol
 		}
 		return written, nil
 	}
-	// A hard link fails when anything already has the name and never follows a
-	// symlink there, so nothing can appear between a check and the write. A
-	// filesystem without hard links refuses too; --force renames instead.
 	if err := link(out.Name(), dest); err != nil {
 		if errors.Is(err, fs.ErrExist) {
 			return 0, existingDownloadError(dest)
@@ -435,8 +421,6 @@ func newStorageUsageCmd() *cobra.Command {
 	}
 }
 
-// The legacy storage listing names its page size per_page, unlike the rest of
-// the API.
 const storagePerPageQuery = "per_page"
 
 var storageFileLookup = lookup[storageFile]{
