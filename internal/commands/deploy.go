@@ -3,12 +3,10 @@ package commands
 import (
 	"context"
 	"fmt"
-	"os"
 
 	"github.com/spf13/cobra"
 
 	"github.com/dilmune/dcs-cli/internal/client"
-	"github.com/dilmune/dcs-cli/internal/config"
 	"github.com/dilmune/dcs-cli/internal/ui"
 )
 
@@ -20,15 +18,15 @@ func newDeployCmd() *cobra.Command {
 		Long:  "Deploys the site linked in .dcs.json. Run 'dcs init' first to link a project.",
 		Example: `  dcs deploy
   dcs deploy --branch staging`,
+		Args: deployArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if err := requireAuth(); err != nil {
 				return fmt.Errorf("auth: %w", err)
 			}
 
-			cwd, _ := os.Getwd()
-			pc, err := config.LoadProjectConfig(cwd)
+			pc, err := linkedProject()
 			if err != nil {
-				return client.ErrNoProjectConfig
+				return err
 			}
 
 			if pc.ServerID == "" || pc.SiteID == "" {

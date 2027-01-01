@@ -20,6 +20,7 @@ func newVersionCmd() *cobra.Command {
 		Use:     "version",
 		Short:   "Show CLI version",
 		Example: "  dcs version\n  dcs version --json",
+		Args:    noArgs,
 		Run: func(cmd *cobra.Command, args []string) {
 			if jsonOutput {
 				info := map[string]string{

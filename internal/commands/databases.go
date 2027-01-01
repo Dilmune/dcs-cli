@@ -129,6 +129,7 @@ func newDBListCmd() *cobra.Command {
 		Aliases: []string{"ls"},
 		Short:   "List databases",
 		Example: "  dcs db list\n  dcs db list --server web-1",
+		Args:    noArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if err := requireAuth(); err != nil {
 				return fmt.Errorf("auth: %w", err)
@@ -192,6 +193,7 @@ func newDBCreateCmd() *cobra.Command {
 		Short: "Create a new database",
 		Example: `  dcs db create --server web-1 --name mydb --type postgres16
   dcs db create`,
+		Args: noArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if err := requireAuth(); err != nil {
 				return fmt.Errorf("auth: %w", err)
@@ -275,7 +277,7 @@ func newDBDeleteCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "delete <name>",
 		Short: "Delete a database",
-		Args:  cobra.ExactArgs(1),
+		Args:  exactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if err := requireAuth(); err != nil {
 				return fmt.Errorf("auth: %w", err)
@@ -330,7 +332,7 @@ func newDBUsersCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "users <name>",
 		Short: "List database users",
-		Args:  cobra.ExactArgs(1),
+		Args:  exactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if err := requireAuth(); err != nil {
 				return fmt.Errorf("auth: %w", err)
@@ -386,7 +388,7 @@ func newDBSchemaCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "schema <name>",
 		Short: "Show database schema",
-		Args:  cobra.ExactArgs(1),
+		Args:  exactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if err := requireAuth(); err != nil {
 				return fmt.Errorf("auth: %w", err)
@@ -432,7 +434,7 @@ func newDBBackupCmd() *cobra.Command {
 		Use:     "backup <name>",
 		Short:   "Create a database backup",
 		Example: "  dcs db backup mydb",
-		Args:    cobra.ExactArgs(1),
+		Args:    exactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if err := requireAuth(); err != nil {
 				return fmt.Errorf("auth: %w", err)
@@ -487,7 +489,7 @@ func newDBBackupsCmd() *cobra.Command {
 		Use:     "backups <name>",
 		Aliases: []string{"backup-list"},
 		Short:   "List database backups",
-		Args:    cobra.ExactArgs(1),
+		Args:    exactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if err := requireAuth(); err != nil {
 				return fmt.Errorf("auth: %w", err)
@@ -554,7 +556,7 @@ func newDBRestoreCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "restore <name> <backup-id>",
 		Short: "Restore a database from backup",
-		Args:  cobra.ExactArgs(2),
+		Args:  exactArgs(2),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if err := requireAuth(); err != nil {
 				return fmt.Errorf("auth: %w", err)
@@ -614,7 +616,7 @@ func newDBQueryCmd() *cobra.Command {
 		Use:     "query <name>",
 		Short:   "Execute a SQL query",
 		Example: `  dcs db query mydb --sql "SELECT * FROM users LIMIT 10"`,
-		Args:    cobra.ExactArgs(1),
+		Args:    exactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if err := requireAuth(); err != nil {
 				return fmt.Errorf("auth: %w", err)

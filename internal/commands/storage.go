@@ -60,7 +60,7 @@ func newStorageLsCmd() *cobra.Command {
 		Aliases: []string{"list"},
 		Short:   "List files and folders",
 		Example: "  dcs storage ls --bucket media\n  dcs storage ls uploads/ --bucket media\n  dcs storage ls",
-		Args:    cobra.MaximumNArgs(1),
+		Args:    maxArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if err := requireAuth(); err != nil {
 				return fmt.Errorf("auth: %w", err)
@@ -127,7 +127,7 @@ func newStorageUploadCmd() *cobra.Command {
 		Short:   "Upload a file",
 		Long:    "Upload a file. With --bucket, the object key is the filename prefixed by --path. Uploading to an existing key replaces that object.",
 		Example: "  dcs storage upload ./file.txt --bucket media\n  dcs storage upload ./backup.sql --bucket media -p backups/",
-		Args:    cobra.ExactArgs(1),
+		Args:    exactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if err := requireAuth(); err != nil {
 				return fmt.Errorf("auth: %w", err)
@@ -161,7 +161,7 @@ func newStorageUploadCmd() *cobra.Command {
 			}
 			defer f.Close()
 
-			fmt.Println()
+			fmt.Fprintln(ui.HumanOutput())
 			pw := ui.NewProgressWriter(info.Size(), "Uploading")
 			body := pw.WrapReader(f)
 
@@ -177,14 +177,14 @@ func newStorageUploadCmd() *cobra.Command {
 
 			uploadResp, err := http.DefaultClient.Do(req)
 			if err != nil {
-				fmt.Println()
+				fmt.Fprintln(ui.HumanOutput())
 				return fmt.Errorf("upload file: %w", err)
 			}
 			defer uploadResp.Body.Close()
 
 			if uploadResp.StatusCode >= 400 {
 				respBody, _ := io.ReadAll(uploadResp.Body)
-				fmt.Println()
+				fmt.Fprintln(ui.HumanOutput())
 				return fmt.Errorf("upload failed (%d): %s", uploadResp.StatusCode, string(respBody))
 			}
 
@@ -216,7 +216,7 @@ func newStorageDownloadCmd() *cobra.Command {
 		Use:     "download <filename-or-key>",
 		Short:   "Download a file",
 		Example: "  dcs storage download images/logo.png --bucket media\n  dcs storage download backup.sql -o ./local-backup.sql",
-		Args:    cobra.ExactArgs(1),
+		Args:    exactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if err := requireAuth(); err != nil {
 				return fmt.Errorf("auth: %w", err)
@@ -253,7 +253,7 @@ func newStorageDownloadCmd() *cobra.Command {
 				return fmt.Errorf("download failed (%d)", dlResp.StatusCode)
 			}
 
-			fmt.Println()
+			fmt.Fprintln(ui.HumanOutput())
 			if bucketName != "" {
 				file.Size = dlResp.ContentLength
 			}
@@ -262,7 +262,7 @@ func newStorageDownloadCmd() *cobra.Command {
 
 			written, err := saveStorageDownload(dest, body, replace, os.Link)
 			if err != nil {
-				fmt.Println()
+				fmt.Fprintln(ui.HumanOutput())
 				return fmt.Errorf("write file: %w", err)
 			}
 
@@ -333,7 +333,7 @@ func newStorageRmCmd() *cobra.Command {
 		Use:     "rm <filename-or-key>",
 		Short:   "Delete a file",
 		Example: "  dcs storage rm images/logo.png --bucket media\n  dcs storage rm logo.png --force",
-		Args:    cobra.ExactArgs(1),
+		Args:    exactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if err := requireAuth(); err != nil {
 				return fmt.Errorf("auth: %w", err)
@@ -383,6 +383,7 @@ func newStorageUsageCmd() *cobra.Command {
 		Use:     "usage",
 		Short:   "Show storage usage",
 		Example: "  dcs storage usage",
+		Args:    noArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if err := requireAuth(); err != nil {
 				return fmt.Errorf("auth: %w", err)

@@ -10,13 +10,15 @@ import (
 	"github.com/dilmune/dcs-cli/internal/ui"
 )
 
+var openBrowser = browser.OpenURL
+
 func newOpenCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:     "open [resource]",
 		Short:   "Open DCS portal in browser",
 		Long:    "Opens the DCS web portal. Optionally specify a resource: billing, servers, sites.",
 		Example: "  dcs open\n  dcs open billing\n  dcs open servers",
-		Args:    cobra.MaximumNArgs(1),
+		Args:    maxArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			baseURL := client.PortalBaseURL
 
@@ -40,8 +42,8 @@ func newOpenCmd() *cobra.Command {
 				}
 			}
 
-			fmt.Printf("  %s %s\n", ui.Muted.Render("Opening"), url)
-			return browser.OpenURL(url)
+			fmt.Fprintf(ui.HumanOutput(), "  %s %s\n", ui.Muted.Render("Opening"), url)
+			return openBrowser(url)
 		},
 	}
 	return cmd

@@ -71,7 +71,7 @@ func TestStatusEmptyCachedUserReadsTheLiveIdentity(t *testing.T) {
 	assert.NotContains(t, out, "live@example.com")
 }
 
-func TestStatusWithoutIdentityOmitsAccountLine(t *testing.T) {
+func TestStatusWithoutIdentitySaysTheAccountIsUnknown(t *testing.T) {
 	api := newMockAPI()
 	api.on("GET", client.PathDashboardStats, 200, sampleStats())
 	cleanup := setupTest(t, api)
@@ -80,7 +80,7 @@ func TestStatusWithoutIdentityOmitsAccountLine(t *testing.T) {
 
 	out := runStatus(t, false)
 	assert.True(t, strings.HasPrefix(out, "\n  Dilmune Cloud  /  dcs"), out)
-	assert.Contains(t, out, "v"+client.Version+"\n\n    1  Servers", "brand line, one blank, then the areas")
+	assert.Contains(t, out, "v"+client.Version+"\n  Account unknown\n\n    1  Servers", "brand line, account line, one blank, then the areas")
 	assert.NotContains(t, out, "test@example.com")
 }
 

@@ -45,7 +45,7 @@ func newSoftwareInstallCmd() *cobra.Command {
 		Use:     "install [software]",
 		Short:   "Install software on a server",
 		Example: "  dcs software install\n  dcs software install node --version 20\n  dcs software install redis --server web-1",
-		Args:    cobra.MaximumNArgs(1),
+		Args:    maxArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if err := requireAuth(); err != nil {
 				return fmt.Errorf("auth: %w", err)
@@ -170,7 +170,7 @@ func newSoftwareUninstallCmd() *cobra.Command {
 		Aliases: []string{"remove"},
 		Short:   "Uninstall software from a server",
 		Example: "  dcs software uninstall redis\n  dcs software uninstall redis --force",
-		Args:    cobra.ExactArgs(1),
+		Args:    exactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if err := requireAuth(); err != nil {
 				return fmt.Errorf("auth: %w", err)
@@ -224,6 +224,7 @@ func newSoftwareListCmd() *cobra.Command {
 		Aliases: []string{"ls"},
 		Short:   "List installed software on a server",
 		Example: "  dcs software list\n  dcs software list --server web-1",
+		Args:    noArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if err := requireAuth(); err != nil {
 				return fmt.Errorf("auth: %w", err)

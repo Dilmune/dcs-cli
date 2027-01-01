@@ -20,7 +20,7 @@ func newSSHCmd() *cobra.Command {
 		Long:  "Opens an SSH session. Uses .dcs.json context if no server specified.",
 		Example: `  dcs ssh web-1
   dcs ssh`,
-		Args: cobra.MaximumNArgs(1),
+		Args: maxArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if err := requireAuth(); err != nil {
 				return fmt.Errorf("auth: %w", err)
@@ -30,9 +30,11 @@ func newSSHCmd() *cobra.Command {
 				return sshIntoServer(args[0])
 			}
 
-			cwd, _ := os.Getwd()
-			pc, err := config.LoadProjectConfig(cwd)
-			if err == nil && pc.ServerID != "" {
+			pc, err := linkedProject()
+			if err != nil {
+				return err
+			}
+			if pc.ServerID != "" {
 				return sshIntoServer(pc.ServerID)
 			}
 
@@ -57,6 +59,7 @@ func newInitCmd() *cobra.Command {
 		Short:   "Link this directory to a DCS project",
 		Long:    "Creates a .dcs.json file linking this directory to a server and site.",
 		Example: "  dcs init",
+		Args:    noArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if err := requireAuth(); err != nil {
 				return fmt.Errorf("auth: %w", err)

@@ -24,7 +24,7 @@ func TestUIRejectsScriptModesBeforeCredentialsOrWelcomeState(t *testing.T) {
 		{[]string{"ui", "--quiet"}, "--quiet cannot"},
 		{[]string{"ui", "--debug"}, "--debug cannot"},
 		{[]string{"ui", "--theme", "unknown"}, "unknown UI theme"},
-		{[]string{"ui", "extra"}, "unknown command"},
+		{[]string{"ui", "extra"}, "Unexpected argument"},
 	} {
 		t.Run(strings.Join(tc.args, " "), func(t *testing.T) {
 			dir := t.TempDir()

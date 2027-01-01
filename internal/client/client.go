@@ -13,7 +13,7 @@ import (
 	"time"
 )
 
-var Version = "3.11.1"
+var Version = "3.12.0"
 
 const (
 	bearerPrefix    = "Bearer "
@@ -152,7 +152,7 @@ func (c *Client) execute(ctx context.Context, method, rawURL string, bodyData []
 		return nil, true, &CLIError{
 			Message:    fmt.Sprintf("Request failed: %v", err),
 			Suggestion: "Check your internet connection or API status at status.dilmune.com",
-			Err:        err,
+			Err:        fmt.Errorf("%w: %w", ErrUnreachable, err),
 		}
 	}
 	defer resp.Body.Close()
@@ -182,11 +182,13 @@ func (c *Client) execute(ctx context.Context, method, rawURL string, bodyData []
 			return nil, true, &CLIError{
 				Message:    errResp.Error.Message,
 				Suggestion: "This is a server-side error. Try again or check status.dilmune.com",
+				Err:        ErrServerFailure,
 			}
 		}
 		return nil, true, &CLIError{
 			Message:    fmt.Sprintf("Server error (%d)", resp.StatusCode),
 			Suggestion: "Try again or check status.dilmune.com",
+			Err:        ErrServerFailure,
 		}
 
 	case resp.StatusCode >= 400:

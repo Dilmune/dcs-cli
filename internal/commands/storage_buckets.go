@@ -87,7 +87,7 @@ func newStorageBucketsCmd() *cobra.Command {
 		Use:     "buckets",
 		Short:   "List available buckets",
 		Example: "  dcs storage buckets\n  dcs storage buckets --json",
-		Args:    cobra.NoArgs,
+		Args:    noArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if err := requireAuth(); err != nil {
 				return fmt.Errorf("auth: %w", err)

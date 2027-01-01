@@ -1,7 +1,9 @@
 package config
 
 import (
+	"bytes"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -43,13 +45,61 @@ type ProjectConfig struct {
 	SiteDomain string `json:"site_domain"`
 }
 
+type ProjectSyntaxError struct {
+	Line   int
+	Column int
+}
+
+func (e *ProjectSyntaxError) Error() string {
+	return fmt.Sprintf("invalid JSON at line %d, column %d", e.Line, e.Column)
+}
+
+func projectSyntaxErrorAt(data []byte, offset int64) *ProjectSyntaxError {
+	read := data[:max(0, min(int(offset)-1, len(data)))]
+	return &ProjectSyntaxError{
+		Line:   bytes.Count(read, []byte("\n")) + 1,
+		Column: len(read) - bytes.LastIndexByte(read, '\n'),
+	}
+}
+
 type Config struct {
 	APIURL          string    `json:"api_url"`
 	APIKey          string    `json:"api_key"`
 	User            *UserInfo `json:"user,omitempty"`
 	DefaultServerID string    `json:"default_server_id,omitempty"`
 	UseKeychain     bool      `json:"use_keychain,omitempty"`
-	APIKeyFromEnv   bool      `json:"-"`
+	envAPIURL       string
+	envAPIKey       string
+}
+
+func (c *Config) ActiveAPIURL() string {
+	if c.envAPIURL != "" {
+		return c.envAPIURL
+	}
+	return c.APIURL
+}
+
+func (c *Config) ActiveAPIKey() string {
+	if c.envAPIKey != "" {
+		return c.envAPIKey
+	}
+	return c.APIKey
+}
+
+func (c *Config) KeyFromEnvironment() bool {
+	return c.envAPIKey != ""
+}
+
+func (c *Config) URLFromEnvironment() bool {
+	return c.envAPIURL != ""
+}
+
+func (c *Config) IsSavedServerActive() bool {
+	return strings.TrimRight(c.ActiveAPIURL(), "/") == strings.TrimRight(c.APIURL, "/")
+}
+
+func (c *Config) IsSavedAccountActive() bool {
+	return !c.KeyFromEnvironment() && c.IsSavedServerActive()
 }
 
 func Load() *Config {
@@ -70,13 +120,8 @@ func Load() *Config {
 		}
 	}
 
-	if v := os.Getenv("DCS_API_KEY"); v != "" {
-		cfg.APIKey = v
-		cfg.APIKeyFromEnv = true
-	}
-	if v := os.Getenv("DCS_API_URL"); v != "" {
-		cfg.APIURL = v
-	}
+	cfg.envAPIKey = os.Getenv("DCS_API_KEY")
+	cfg.envAPIURL = os.Getenv("DCS_API_URL")
 
 	return cfg
 }
@@ -107,7 +152,7 @@ func (c *Config) Save() error {
 }
 
 func (c *Config) IsAuthenticated() bool {
-	return c.APIKey != ""
+	return c.ActiveAPIKey() != ""
 }
 
 func LoadProjectConfig(dir string) (*ProjectConfig, error) {
@@ -117,6 +162,10 @@ func LoadProjectConfig(dir string) (*ProjectConfig, error) {
 	}
 	var pc ProjectConfig
 	if err := json.Unmarshal(data, &pc); err != nil {
+		var syntax *json.SyntaxError
+		if errors.As(err, &syntax) {
+			err = projectSyntaxErrorAt(data, syntax.Offset)
+		}
 		return nil, fmt.Errorf("parse .dcs.json: %w", err)
 	}
 	return &pc, nil

@@ -1,11 +1,20 @@
 package client
 
-import "fmt"
+import (
+	"errors"
+	"fmt"
+)
+
+var (
+	ErrUnreachable   = errors.New("the API could not be reached")
+	ErrServerFailure = errors.New("the API answered with a server error")
+)
 
 type CLIError struct {
 	Message    string
 	Suggestion string
 	Err        error
+	Verbatim   bool
 }
 
 func (e *CLIError) Error() string {
@@ -46,3 +55,11 @@ var (
 		Suggestion: "Slow down and try again in a moment.",
 	}
 )
+
+func Presented(err error) error {
+	var cliErr *CLIError
+	if errors.As(err, &cliErr) && cliErr.Verbatim {
+		return cliErr
+	}
+	return err
+}

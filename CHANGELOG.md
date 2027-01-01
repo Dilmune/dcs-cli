@@ -1,5 +1,41 @@
 # DCS CLI changes
 
+## 3.12.0 (2027-01-01)
+
+### Fixed
+
+- A command given a word it does not use now stops and changes nothing. It used
+  to ignore the word and could run on the default or linked server.
+- A `.dcs.json` that cannot be read or parsed now stops the command. It used to
+  be ignored and the default server was used.
+- `DCS_API_KEY` and `DCS_API_URL` are no longer saved to the config file or
+  keychain. If an earlier version saved one of them, run `dcs login` again or
+  `dcs config set api_url`.
+- `dcs status` names the account of the key in use. `dcs config view` no longer
+  shows the saved user when `DCS_API_KEY` is set or `DCS_API_URL` points at
+  another server.
+- `--json` output is no longer mixed with progress and success text, which goes
+  to stderr.
+- `dcs login` says why it failed, once. Only a rejected key is called rejected.
+- `dcs login` refuses to run when `DCS_API_URL` points at a server other than
+  the saved one, so a key from one server is never saved next to another.
+- Error messages mask `dcs_` API keys, and a suggested command never repeats a
+  typed secret.
+- An empty word, or one with control characters, gets no suggested command.
+- `dcs login` says so when the API URL itself is not valid.
+
+### Changes that can affect scripts
+
+- An argument a command does not use now exits 1.
+- A `.dcs.json` that cannot be read or parsed now exits 1.
+- `dcs env list` shows `(hidden)` or `(empty)` instead of values, sorted by key.
+  Use `--show-values`, `dcs env get` or `--json` to read values.
+- With `--json`, success lines are no longer on stdout. A command with no JSON
+  result, such as `dcs cron delete`, prints nothing there.
+- `dcs logs --follow --json` prints one JSON object per event.
+- `dcs config keychain enable` fails when no key is saved, even when
+  `DCS_API_KEY` is set.
+
 ## 3.11.1 (2026-12-31)
 
 ### Fixed

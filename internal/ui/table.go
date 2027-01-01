@@ -122,7 +122,7 @@ func isFixed(fixed []bool, i int) bool {
 
 func PrintKeyValue(label, value string) {
 	if line := formatKeyValue(label, value); line != "" {
-		fmt.Println(line)
+		fmt.Fprintln(HumanOutput(), line)
 	}
 }
 
@@ -151,7 +151,8 @@ func FormatKeyValue(label, value string, labelStyle lipgloss.Style) string {
 }
 
 func PrintSection(title string) {
-	fmt.Println()
-	fmt.Printf("%s%s\n", leftMargin, Title.Render(title))
-	fmt.Println()
+	out := HumanOutput()
+	fmt.Fprintln(out)
+	fmt.Fprintf(out, "%s%s\n", leftMargin, Title.Render(title))
+	fmt.Fprintln(out)
 }

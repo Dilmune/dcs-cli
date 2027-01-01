@@ -34,6 +34,7 @@ func newDocsManCmd(outputDir *string) *cobra.Command {
 		Use:     "man",
 		Short:   "Generate man pages",
 		Example: "  dcs docs man\n  dcs docs man -d ./output",
+		Args:    noArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			dir := filepath.Join(*outputDir, "man")
 			if err := os.MkdirAll(dir, 0755); err != nil {
@@ -64,6 +65,7 @@ func newDocsMarkdownCmd(outputDir *string) *cobra.Command {
 		Short:   "Generate markdown documentation",
 		Aliases: []string{"md"},
 		Example: "  dcs docs markdown\n  dcs docs markdown -d ./output",
+		Args:    noArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			dir := filepath.Join(*outputDir, "md")
 			if err := os.MkdirAll(dir, 0755); err != nil {

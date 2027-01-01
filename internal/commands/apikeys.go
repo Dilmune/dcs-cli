@@ -108,6 +108,7 @@ func newAPIKeysListCmd() *cobra.Command {
 		Aliases: []string{"ls"},
 		Short:   "List API keys",
 		Example: "  dcs api-keys list\n  dcs api-keys list --json",
+		Args:    noArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if err := requireAuth(); err != nil {
 				return fmt.Errorf("auth: %w", err)
@@ -166,6 +167,7 @@ func newAPIKeysCreateCmd() *cobra.Command {
 		Use:     "create",
 		Short:   "Create a new API key",
 		Example: "  dcs api-keys create\n  dcs api-keys create --name ci-deploy --expires 90d",
+		Args:    noArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if err := requireAuth(); err != nil {
 				return fmt.Errorf("auth: %w", err)
@@ -241,7 +243,7 @@ func newAPIKeysDeleteCmd() *cobra.Command {
 		Aliases: []string{"rm", "remove"},
 		Short:   "Delete an API key",
 		Example: "  dcs api-keys delete ci-deploy\n  dcs api-keys delete ci-deploy --force",
-		Args:    cobra.ExactArgs(1),
+		Args:    exactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if err := requireAuth(); err != nil {
 				return fmt.Errorf("auth: %w", err)

@@ -28,7 +28,7 @@ func (pw *ProgressWriter) Finish() {
 	pw.mu.Lock()
 	defer pw.mu.Unlock()
 	bar := Success.Render(strings.Repeat("█", progressBarWidth))
-	fmt.Printf("\r  %s [%s] 100%%\n", pw.label, bar)
+	fmt.Fprintf(HumanOutput(), "\r  %s [%s] 100%%\n", pw.label, bar)
 }
 
 func (pw *ProgressWriter) render() {
@@ -49,7 +49,7 @@ func (pw *ProgressWriter) render() {
 	barEmpty := Divider.Render(strings.Repeat("░", empty))
 	pctStr := fmt.Sprintf("%3.0f%%", pct*100)
 
-	fmt.Printf("\r  %s [%s%s] %s", pw.label, barFilled, barEmpty, pctStr)
+	fmt.Fprintf(HumanOutput(), "\r  %s [%s%s] %s", pw.label, barFilled, barEmpty, pctStr)
 }
 
 type progressReader struct {

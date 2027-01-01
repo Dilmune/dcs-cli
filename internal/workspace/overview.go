@@ -25,13 +25,14 @@ const (
 var areaNouns = map[string]string{AreaServers: "server", AreaSites: "site", AreaDatabases: "database"}
 
 type OverviewOptions struct {
-	Width   int
-	Version string
-	Account string
-	Areas   []Item
-	Counts  map[string]int
-	Mode    ui.Mode
-	NoColor bool
+	Width       int
+	Version     string
+	Account     string
+	AccountNote string
+	Areas       []Item
+	Counts      map[string]int
+	Mode        ui.Mode
+	NoColor     bool
 }
 
 func RenderOverview(w io.Writer, opts OverviewOptions) error {
@@ -40,7 +41,8 @@ func RenderOverview(w io.Writer, opts OverviewOptions) error {
 	brand := s.title.Render("Dilmune Cloud") + s.muted.Render(brandSuffix)
 	lines := []string{"", pair(brand, s.muted.Render("v"+Clean(opts.Version)), width)}
 	if account := Clean(opts.Account); account != "" {
-		lines = append(lines, s.muted.Render(ansi.Truncate(account, width, "…")))
+		note := Clean(opts.AccountNote)
+		lines = append(lines, s.muted.Render(ansi.Truncate(account, width-ansi.StringWidth(note), "…")+note))
 	}
 	lines = append(lines, "")
 	lines = append(lines, overviewAreas(s, opts, width)...)

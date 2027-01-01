@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"io"
 	"os"
 
 	"golang.org/x/term"
@@ -19,6 +20,21 @@ func IsTerminal() bool {
 
 func IsInteractive() bool {
 	return term.IsTerminal(int(os.Stdin.Fd())) && IsTerminal()
+}
+
+func IsJSONOutput() bool {
+	return outputFormat == FormatJSON
+}
+
+func HumanOutput() io.Writer {
+	if IsJSONOutput() {
+		return os.Stderr
+	}
+	return os.Stdout
+}
+
+func PrintJSONLine(data any) {
+	_ = json.NewEncoder(os.Stdout).Encode(data)
 }
 
 func PrintJSON(data any) {
@@ -40,7 +56,7 @@ func PrintSuccess(message string) {
 	if quiet {
 		return
 	}
-	fmt.Printf("\n  %s %s\n\n", Success.Render("✓"), message)
+	fmt.Fprintf(HumanOutput(), "\n  %s %s\n\n", Success.Render("✓"), message)
 }
 
 func PrintError(err error) {
@@ -51,7 +67,7 @@ func PrintWarning(message string) {
 	if quiet {
 		return
 	}
-	fmt.Printf("  %s %s\n", Warning.Render("!"), message)
+	fmt.Fprintf(HumanOutput(), "  %s %s\n", Warning.Render("!"), message)
 }
 
 func PrintWarningToStderr(message string) {
@@ -62,5 +78,5 @@ func PrintInfo(message string) {
 	if quiet {
 		return
 	}
-	fmt.Printf("  %s %s\n", Info.Render("i"), message)
+	fmt.Fprintf(HumanOutput(), "  %s %s\n", Info.Render("i"), message)
 }

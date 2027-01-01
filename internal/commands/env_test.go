@@ -3,6 +3,7 @@ package commands
 import (
 	"encoding/json"
 	"net/http"
+	"strings"
 	"sync/atomic"
 	"testing"
 
@@ -156,4 +157,59 @@ func TestEnvironmentInvalidArgumentDoesNotLeakOrCallAPI(t *testing.T) {
 	require.ErrorContains(t, err, "expected KEY=VALUE")
 	assert.NotContains(t, err.Error(), "fixture-secret")
 	assert.Zero(t, requests.Load())
+}
+
+func TestEnvironmentListHidesEveryValue(t *testing.T) {
+	const hint = "Values are hidden. Show all with --show-values, or one with 'dcs env get KEY'."
+	long := "abcdefghij-abcdefghij-abcdefghij-abcdefghij-abcdefghij"
+	for _, tt := range []struct {
+		name string
+		vars map[string]string
+		args []string
+		want []string
+		hint bool
+	}{
+		{"short and long look the same", map[string]string{"SHORT": "pw", "LONG": long}, nil, []string{"  SHORT=(hidden)\n", "  LONG=(hidden)\n"}, true},
+		{"empty is told apart", map[string]string{"DEBUG": "", "KEY": "pw"}, nil, []string{"  DEBUG=(empty)\n", "  KEY=(hidden)\n"}, true},
+		{"nothing hidden, no hint", map[string]string{"DEBUG": ""}, nil, []string{"  DEBUG=(empty)\n"}, false},
+		{"show values is unchanged", map[string]string{"LONG": long, "DEBUG": ""}, []string{"--show-values"}, []string{"  LONG=" + long + "\n", "  DEBUG=\n"}, false},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			setupContractAPI(t, func(w http.ResponseWriter, r *http.Request) {
+				writeContractResponse(w, map[string]any{"vars": tt.vars})
+			})
+			linkContractProject(t)
+
+			output := executeContractCommand(t, newEnvListCmd(), tt.args...)
+
+			for _, want := range tt.want {
+				assert.Contains(t, output, want)
+			}
+			assert.Equal(t, tt.hint, strings.Contains(output, hint), output)
+			if len(tt.args) == 0 {
+				for _, value := range tt.vars {
+					if value != "" {
+						assert.NotContains(t, output, value[:2])
+					}
+				}
+			}
+		})
+	}
+}
+
+func TestEnvironmentListIsSortedByKey(t *testing.T) {
+	setupContractAPI(t, func(w http.ResponseWriter, r *http.Request) {
+		writeContractResponse(w, map[string]any{"vars": map[string]string{"H": "1", "B": "1", "F": "1", "A": "1", "G": "1", "C": "1", "E": "1", "D": "1"}})
+	})
+	linkContractProject(t)
+	for _, args := range [][]string{nil, {"--show-values"}} {
+		output := executeContractCommand(t, newEnvListCmd(), args...)
+
+		previous := -1
+		for _, key := range []string{"A", "B", "C", "D", "E", "F", "G", "H"} {
+			at := strings.Index(output, "  "+key+"=")
+			assert.Greater(t, at, previous, output)
+			previous = at
+		}
+	}
 }

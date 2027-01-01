@@ -3,11 +3,14 @@ package ui
 import (
 	"errors"
 	"fmt"
+	"os"
 	"testing"
 	"time"
 
 	"charm.land/bubbles/v2/spinner"
+	tea "charm.land/bubbletea/v2"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func TestSpinnerDrawsTheAccentTokenOfTheResolvedMode(t *testing.T) {
@@ -89,4 +92,36 @@ func TestRunAlongsideAnswersOnlyAfterTheOperation(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestSpinnerStaysOffStdoutInJSONMode(t *testing.T) {
+	previous := GetOutputFormat()
+	SetOutputFormat(FormatJSON)
+	t.Cleanup(func() { SetOutputFormat(previous) })
+	stdout, stderr := os.Stdout, os.Stderr
+	t.Cleanup(func() { os.Stdout, os.Stderr = stdout, stderr })
+	outFile, err := os.CreateTemp(t.TempDir(), "stdout")
+	require.NoError(t, err)
+	errFile, err := os.CreateTemp(t.TempDir(), "stderr")
+	require.NoError(t, err)
+	t.Cleanup(func() {
+		assert.NoError(t, outFile.Close())
+		assert.NoError(t, errFile.Close())
+	})
+	os.Stdout, os.Stderr = outFile, errFile
+
+	program := newSpinnerProgram("Working...", tea.WithInput(nil), tea.WithWindowSize(80, 24))
+	go func() {
+		time.Sleep(200 * time.Millisecond)
+		program.Send(spinnerDoneMsg{})
+	}()
+	_, err = program.Run()
+	require.NoError(t, err)
+
+	written, err := os.ReadFile(outFile.Name())
+	require.NoError(t, err)
+	assert.Empty(t, string(written))
+	shown, err := os.ReadFile(errFile.Name())
+	require.NoError(t, err)
+	assert.Contains(t, string(shown), "Working")
 }

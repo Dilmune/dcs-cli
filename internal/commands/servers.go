@@ -3,6 +3,7 @@ package commands
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/url"
 	"os"
@@ -125,6 +126,7 @@ func newServersListCmd() *cobra.Command {
 		Short:   "List your servers",
 		Example: `  dcs servers list
   dcs servers list --json`,
+		Args: noArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if err := requireAuth(); err != nil {
 				return fmt.Errorf("auth: %w", err)
@@ -180,6 +182,7 @@ func newServersCreateCmd() *cobra.Command {
 		Example: `  dcs servers create
   dcs servers create --name web-1 --provider hetzner --region fsn1 --sku cx22
   dcs servers create --name api --provider digitalocean --region nyc1 --sku s-1vcpu-1gb --wait`,
+		Args: noArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if err := requireAuth(); err != nil {
 				return fmt.Errorf("auth: %w", err)
@@ -302,12 +305,12 @@ func createServerInteractive() (*Server, error) {
 		return nil, err
 	}
 
-	fmt.Println()
+	fmt.Fprintln(ui.HumanOutput())
 	ui.PrintKeyValue("Name", name)
 	ui.PrintKeyValue("Provider", provider)
 	ui.PrintKeyValue("Region", region)
 	ui.PrintKeyValue("Size", sizeLabels[sku])
-	fmt.Println()
+	fmt.Fprintln(ui.HumanOutput())
 
 	confirmed, err := ui.Confirm("Create this server?")
 	if err != nil {
@@ -369,7 +372,7 @@ func newServersInfoCmd() *cobra.Command {
 		Use:               "info <name-or-id>",
 		Short:             "Show server details",
 		Example:           "  dcs servers info web-1",
-		Args:              cobra.ExactArgs(1),
+		Args:              exactArgs(1),
 		ValidArgsFunction: completeServerNames,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if err := requireAuth(); err != nil {
@@ -419,7 +422,7 @@ func newServersDeleteCmd() *cobra.Command {
 		Use:               "delete <name-or-id>",
 		Short:             "Delete a server",
 		Example:           "  dcs servers delete web-1\n  dcs servers delete web-1 --force",
-		Args:              cobra.ExactArgs(1),
+		Args:              exactArgs(1),
 		ValidArgsFunction: completeServerNames,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if err := requireAuth(); err != nil {
@@ -470,7 +473,7 @@ func newServersRebootCmd() *cobra.Command {
 		Use:               "reboot <name-or-id>",
 		Short:             "Reboot a server",
 		Example:           "  dcs servers reboot web-1",
-		Args:              cobra.ExactArgs(1),
+		Args:              exactArgs(1),
 		ValidArgsFunction: completeServerNames,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if err := requireAuth(); err != nil {
@@ -516,7 +519,7 @@ func newServersSSHCmd() *cobra.Command {
 		Use:               "ssh <name-or-id>",
 		Short:             "SSH into a server",
 		Example:           "  dcs servers ssh web-1",
-		Args:              cobra.ExactArgs(1),
+		Args:              exactArgs(1),
 		ValidArgsFunction: completeServerNames,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if err := requireAuth(); err != nil {
@@ -533,7 +536,7 @@ func newServersCredentialsCmd() *cobra.Command {
 		Use:               "credentials <name-or-id>",
 		Short:             "Show server credentials",
 		Example:           "  dcs servers credentials web-1 --show",
-		Args:              cobra.ExactArgs(1),
+		Args:              exactArgs(1),
 		ValidArgsFunction: completeServerNames,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if err := requireAuth(); err != nil {
@@ -584,7 +587,7 @@ func newServersEventsCmd() *cobra.Command {
 		Use:               "events <name-or-id>",
 		Short:             "Show server events",
 		Example:           "  dcs servers events web-1",
-		Args:              cobra.ExactArgs(1),
+		Args:              exactArgs(1),
 		ValidArgsFunction: completeServerNames,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if err := requireAuth(); err != nil {
@@ -669,7 +672,7 @@ func sshIntoServer(nameOrID string) error {
 		return fmt.Errorf("server %s has no IPv4 address yet", server.Name)
 	}
 
-	fmt.Printf("  %s %s@%s\n\n", ui.Muted.Render("Connecting to"), client.SSHUser, server.IPv4)
+	fmt.Fprintf(ui.HumanOutput(), "  %s %s@%s\n\n", ui.Muted.Render("Connecting to"), client.SSHUser, server.IPv4)
 
 	sshCmd := exec.Command("ssh", client.SSHUser+"@"+server.IPv4)
 	sshCmd.Stdin = os.Stdin
@@ -726,9 +729,12 @@ func getServerID(serverFlag string) (string, error) {
 		return server.ID, nil
 	}
 
-	cwd, _ := os.Getwd()
-	if pc, err := loadProjectConfigQuiet(cwd); err == nil && pc.ServerID != "" {
-		return pc.ServerID, nil
+	project, err := linkedProject()
+	if err != nil {
+		return "", offeringServerFlag(err)
+	}
+	if project.ServerID != "" {
+		return project.ServerID, nil
 	}
 
 	if cfg.DefaultServerID != "" {
@@ -744,20 +750,10 @@ func getServerID(serverFlag string) (string, error) {
 
 const serverFlagHint = "Pass --server with a server name or ID, or set one with 'dcs config set default_server_id <id>'."
 
-func loadProjectConfigQuiet(dir string) (*struct {
-	ServerID string `json:"server_id"`
-	SiteID   string `json:"site_id"`
-}, error) {
-	data, err := os.ReadFile(dir + "/.dcs.json")
-	if err != nil {
-		return nil, err
+func offeringServerFlag(err error) error {
+	var failure *client.CLIError
+	if errors.As(err, &failure) {
+		failure.Suggestion += hintProjectPickServer
 	}
-	var pc struct {
-		ServerID string `json:"server_id"`
-		SiteID   string `json:"site_id"`
-	}
-	if err := json.Unmarshal(data, &pc); err != nil {
-		return nil, err
-	}
-	return &pc, nil
+	return err
 }
