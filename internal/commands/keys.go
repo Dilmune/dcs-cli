@@ -32,6 +32,7 @@ func newKeysListCmd() *cobra.Command {
 		Aliases: []string{"ls"},
 		Short:   "List SSH keys",
 		Example: "  dcs keys list",
+		Args:    noArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if err := requireAuth(); err != nil {
 				return fmt.Errorf("auth: %w", err)
@@ -87,6 +88,7 @@ func newKeysAddCmd() *cobra.Command {
 		Use:     "add",
 		Short:   "Add an SSH key",
 		Example: "  dcs keys add\n  dcs keys add --name my-laptop --file ~/.ssh/id_ed25519.pub",
+		Args:    noArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if err := requireAuth(); err != nil {
 				return fmt.Errorf("auth: %w", err)
@@ -187,7 +189,7 @@ func newKeysRmCmd() *cobra.Command {
 		Aliases: []string{"remove", "delete"},
 		Short:   "Remove an SSH key",
 		Example: "  dcs keys rm my-laptop\n  dcs keys rm my-laptop --force",
-		Args:    cobra.ExactArgs(1),
+		Args:    exactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if err := requireAuth(); err != nil {
 				return fmt.Errorf("auth: %w", err)

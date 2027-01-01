@@ -52,9 +52,10 @@ func TestLoad_EnvOverrides(t *testing.T) {
 	t.Setenv("DCS_API_URL", "https://env.api.com")
 
 	cfg := Load()
-	assert.Equal(t, "https://env.api.com", cfg.APIURL)
-	assert.Equal(t, "dcs_from_env", cfg.APIKey)
-	assert.True(t, cfg.APIKeyFromEnv)
+	assert.Equal(t, "https://env.api.com", cfg.ActiveAPIURL())
+	assert.Equal(t, "dcs_from_env", cfg.ActiveAPIKey())
+	assert.True(t, cfg.KeyFromEnvironment())
+	assert.False(t, cfg.IsSavedAccountActive())
 
 	require.NoError(t, cfg.Save())
 	saved, err := os.ReadFile(filepath.Join(dir, "config.json"))
@@ -64,9 +65,11 @@ func TestLoad_EnvOverrides(t *testing.T) {
 	for field := range fields {
 		assert.NotContains(t, strings.ToLower(field), "env", "where the key came from is not configuration")
 	}
+	assert.Equal(t, "https://file.api.com", fields["api_url"])
+	assert.Equal(t, "dcs_from_file", fields["api_key"])
 
 	t.Setenv("DCS_API_KEY", "")
-	assert.False(t, Load().APIKeyFromEnv, "a key read from the file is not an environment key")
+	assert.False(t, Load().KeyFromEnvironment(), "a key read from the file is not an environment key")
 }
 
 func TestLoad_InvalidJSON(t *testing.T) {

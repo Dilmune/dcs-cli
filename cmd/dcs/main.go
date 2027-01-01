@@ -4,13 +4,12 @@ import (
 	"os"
 
 	"github.com/dilmune/dcs-cli/internal/commands"
-	"github.com/dilmune/dcs-cli/internal/ui"
 )
 
 func main() {
 	cmd := commands.NewRootCmd()
-	if err := cmd.Execute(); err != nil {
-		ui.PrintError(err)
+	if err := commands.Execute(cmd, os.Args[1:]); err != nil {
+		commands.PrintFailure(err)
 		os.Exit(1)
 	}
 }

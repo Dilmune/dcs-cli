@@ -119,6 +119,7 @@ func newSitesListCmd() *cobra.Command {
 		Aliases: []string{"ls"},
 		Short:   "List sites",
 		Example: "  dcs sites list\n  dcs sites list --server web-1",
+		Args:    noArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if err := requireAuth(); err != nil {
 				return fmt.Errorf("auth: %w", err)
@@ -182,6 +183,7 @@ func newSitesCreateCmd() *cobra.Command {
 		Use:     "create",
 		Short:   "Create a new site",
 		Example: "  dcs sites create --server web-1",
+		Args:    noArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if err := requireAuth(); err != nil {
 				return fmt.Errorf("auth: %w", err)
@@ -296,7 +298,7 @@ func newSitesInfoCmd() *cobra.Command {
 		Use:               "info <domain>",
 		Short:             "Show site details",
 		Example:           "  dcs sites info example.com",
-		Args:              cobra.ExactArgs(1),
+		Args:              exactArgs(1),
 		ValidArgsFunction: completeSiteNames,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if err := requireAuth(); err != nil {
@@ -360,7 +362,7 @@ func newSitesDeleteCmd() *cobra.Command {
 		Use:               "delete <domain>",
 		Short:             "Delete a site",
 		Example:           "  dcs sites delete example.com\n  dcs sites delete example.com --force",
-		Args:              cobra.ExactArgs(1),
+		Args:              exactArgs(1),
 		ValidArgsFunction: completeSiteNames,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if err := requireAuth(); err != nil {
@@ -421,7 +423,7 @@ func newSitesDeployCmd() *cobra.Command {
 		Use:               "deploy <domain>",
 		Short:             "Deploy a site",
 		Example:           "  dcs sites deploy example.com\n  dcs sites deploy example.com --branch staging",
-		Args:              cobra.ExactArgs(1),
+		Args:              exactArgs(1),
 		ValidArgsFunction: completeSiteNames,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if err := requireAuth(); err != nil {
@@ -522,7 +524,7 @@ func newSitesDeploymentsCmd() *cobra.Command {
 		Aliases:           []string{"deploys"},
 		Short:             "List deployment history",
 		Example:           "  dcs sites deployments example.com",
-		Args:              cobra.ExactArgs(1),
+		Args:              exactArgs(1),
 		ValidArgsFunction: completeSiteNames,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if err := requireAuth(); err != nil {
@@ -590,7 +592,7 @@ func newSitesSSLCmd() *cobra.Command {
 		Use:               "ssl <domain>",
 		Short:             "Enable SSL/TLS for a site",
 		Example:           "  dcs sites ssl example.com",
-		Args:              cobra.ExactArgs(1),
+		Args:              exactArgs(1),
 		ValidArgsFunction: completeSiteNames,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if err := requireAuth(); err != nil {
@@ -642,7 +644,7 @@ func newSitesRollbackCmd() *cobra.Command {
 		Use:               "rollback <domain> <deployment-id>",
 		Short:             "Rollback to a previous deployment",
 		Example:           "  dcs sites rollback example.com abc12345\n  dcs sites rollback example.com abc12345 --force",
-		Args:              cobra.ExactArgs(2),
+		Args:              exactArgs(2),
 		ValidArgsFunction: completeSiteNames,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if err := requireAuth(); err != nil {
@@ -714,7 +716,7 @@ func newSitesLogsCmd() *cobra.Command {
 		Use:               "logs <domain> <deployment-id>",
 		Short:             "Show deployment build logs",
 		Example:           "  dcs sites logs example.com abc12345",
-		Args:              cobra.ExactArgs(2),
+		Args:              exactArgs(2),
 		ValidArgsFunction: completeSiteNames,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if err := requireAuth(); err != nil {

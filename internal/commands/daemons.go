@@ -60,6 +60,7 @@ func newDaemonListCmd() *cobra.Command {
 		Aliases: []string{"ls"},
 		Short:   "List daemons",
 		Example: "  dcs daemon list\n  dcs daemon list --server web-1",
+		Args:    noArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if err := requireAuth(); err != nil {
 				return fmt.Errorf("auth: %w", err)
@@ -127,6 +128,7 @@ func newDaemonCreateCmd() *cobra.Command {
 		Use:     "create",
 		Short:   "Create a new daemon",
 		Example: "  dcs daemon create\n  dcs daemon create --name my-worker --command 'node worker.js' --procs 2",
+		Args:    noArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if err := requireAuth(); err != nil {
 				return fmt.Errorf("auth: %w", err)
@@ -206,7 +208,7 @@ func newDaemonDeleteCmd() *cobra.Command {
 		Aliases: []string{"rm", "remove"},
 		Short:   "Delete a daemon",
 		Example: "  dcs daemon delete my-worker\n  dcs daemon delete my-worker --force",
-		Args:    cobra.ExactArgs(1),
+		Args:    exactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if err := requireAuth(); err != nil {
 				return fmt.Errorf("auth: %w", err)
@@ -258,7 +260,7 @@ func newDaemonStartCmd() *cobra.Command {
 		Use:     "start <name-or-id>",
 		Short:   "Start a daemon",
 		Example: "  dcs daemon start my-worker",
-		Args:    cobra.ExactArgs(1),
+		Args:    exactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if err := requireAuth(); err != nil {
 				return fmt.Errorf("auth: %w", err)
@@ -299,7 +301,7 @@ func newDaemonStopCmd() *cobra.Command {
 		Use:     "stop <name-or-id>",
 		Short:   "Stop a daemon",
 		Example: "  dcs daemon stop my-worker",
-		Args:    cobra.ExactArgs(1),
+		Args:    exactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if err := requireAuth(); err != nil {
 				return fmt.Errorf("auth: %w", err)
@@ -340,7 +342,7 @@ func newDaemonRestartCmd() *cobra.Command {
 		Use:     "restart <name-or-id>",
 		Short:   "Restart a daemon",
 		Example: "  dcs daemon restart my-worker",
-		Args:    cobra.ExactArgs(1),
+		Args:    exactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if err := requireAuth(); err != nil {
 				return fmt.Errorf("auth: %w", err)
@@ -381,7 +383,7 @@ func newDaemonLogsCmd() *cobra.Command {
 		Use:     "logs <name-or-id>",
 		Short:   "Show daemon logs",
 		Example: "  dcs daemon logs my-worker",
-		Args:    cobra.ExactArgs(1),
+		Args:    exactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if err := requireAuth(); err != nil {
 				return fmt.Errorf("auth: %w", err)

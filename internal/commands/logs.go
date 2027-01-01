@@ -27,6 +27,7 @@ func newLogsCmd() *cobra.Command {
 		Example: `  dcs logs --server web-1
   dcs logs --follow --server web-1
   dcs logs --follow --server web-1 --site my-site-id`,
+		Args: noArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if err := requireAuth(); err != nil {
 				return fmt.Errorf("auth: %w", err)
@@ -107,9 +108,9 @@ func followLogs(serverID, siteID string) error {
 		}
 	}
 
-	fmt.Println()
+	fmt.Fprintln(ui.HumanOutput())
 	ui.PrintSuccess("Connected to live event stream. Press Ctrl+C to stop.")
-	fmt.Println()
+	fmt.Fprintln(ui.HumanOutput())
 
 	sig := make(chan os.Signal, 1)
 	signal.Notify(sig, os.Interrupt)
@@ -134,7 +135,7 @@ func followLogs(serverID, siteID string) error {
 	for {
 		select {
 		case <-sig:
-			fmt.Println()
+			fmt.Fprintln(ui.HumanOutput())
 			ui.PrintInfo("Disconnected.")
 			return nil
 
@@ -153,6 +154,10 @@ func followLogs(serverID, siteID string) error {
 func handleWSMessage(msg *client.WSMessage) {
 	switch msg.Type {
 	case client.WSTypeEvent:
+		if jsonOutput {
+			ui.PrintJSONLine(msg)
+			return
+		}
 		ts := time.Now().Format("15:04:05")
 
 		var payload struct {

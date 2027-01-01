@@ -23,22 +23,27 @@ func newConfigCmd() *cobra.Command {
 	return cmd
 }
 
+func showsSavedUser(settings *config.Config) bool {
+	return settings.User != nil && settings.IsSavedAccountActive()
+}
+
 func newConfigViewCmd() *cobra.Command {
 	return &cobra.Command{
 		Use:     "view",
 		Aliases: []string{"show"},
 		Short:   "Show current configuration",
 		Example: "  dcs config view\n  dcs config view --json",
+		Args:    noArgs,
 		Run: func(cmd *cobra.Command, args []string) {
 			if jsonOutput {
 				safe := map[string]any{
-					"api_url":           cfg.APIURL,
+					"api_url":           cfg.ActiveAPIURL(),
 					"authenticated":     cfg.IsAuthenticated(),
 					"config_path":       config.FilePath(),
 					"default_server_id": cfg.DefaultServerID,
 					"use_keychain":      cfg.UseKeychain,
 				}
-				if cfg.User != nil {
+				if showsSavedUser(cfg) {
 					safe["user"] = cfg.User
 				}
 				ui.PrintJSON(safe)
@@ -47,15 +52,15 @@ func newConfigViewCmd() *cobra.Command {
 
 			ui.PrintSection("Configuration")
 			ui.PrintKeyValue("Config file", config.FilePath())
-			ui.PrintKeyValue("API URL", cfg.APIURL)
-			if masked := ui.MaskSecret(cfg.APIKey); cfg.IsAuthenticated() && masked != "" {
+			ui.PrintKeyValue("API URL", cfg.ActiveAPIURL())
+			if masked := ui.MaskSecret(cfg.ActiveAPIKey()); cfg.IsAuthenticated() && masked != "" {
 				ui.PrintKeyValue("API key", masked)
 			} else if cfg.IsAuthenticated() {
 				ui.PrintKeyValue("API key", "***")
 			} else {
 				ui.PrintKeyValue("API key", ui.Muted.Render("not set"))
 			}
-			if cfg.User != nil {
+			if showsSavedUser(cfg) {
 				ui.PrintKeyValue("User", cfg.User.AccountLine())
 			}
 			if cfg.DefaultServerID != "" {
@@ -75,7 +80,7 @@ func newConfigSetCmd() *cobra.Command {
 		Short:   "Set a configuration value",
 		Long:    "Available keys: api_url, default_server_id",
 		Example: "  dcs config set default_server_id srv_abc123\n  dcs config set api_url http://localhost:8080",
-		Args:    cobra.ExactArgs(2),
+		Args:    exactArgs(2),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			key, value := args[0], args[1]
 
@@ -103,6 +108,7 @@ func newConfigPathCmd() *cobra.Command {
 		Use:     "path",
 		Short:   "Show config file path",
 		Example: "  dcs config path",
+		Args:    noArgs,
 		Run: func(cmd *cobra.Command, args []string) {
 			fmt.Println(config.FilePath())
 		},
@@ -119,8 +125,9 @@ func newConfigKeychainCmd() *cobra.Command {
 		Use:     "enable",
 		Short:   "Store API key in OS keychain instead of config file",
 		Example: "  dcs config keychain enable",
+		Args:    noArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
-			if !cfg.IsAuthenticated() {
+			if cfg.APIKey == "" {
 				return fmt.Errorf("not authenticated, run 'dcs login' first")
 			}
 
@@ -138,10 +145,9 @@ func newConfigKeychainCmd() *cobra.Command {
 		Use:     "disable",
 		Short:   "Store API key in config file instead of OS keychain",
 		Example: "  dcs config keychain disable",
+		Args:    noArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
-			apiKey := cfg.APIKey
 			cfg.UseKeychain = false
-			cfg.APIKey = apiKey
 
 			if err := cfg.Save(); err != nil {
 				return fmt.Errorf("Save: %w", err)
@@ -158,6 +164,7 @@ func newConfigKeychainCmd() *cobra.Command {
 		Use:     "status",
 		Short:   "Show keychain status",
 		Example: "  dcs config keychain status",
+		Args:    noArgs,
 		Run: func(cmd *cobra.Command, args []string) {
 			if cfg.UseKeychain {
 				ui.PrintKeyValue("Keychain", ui.Success.Render("enabled"))
@@ -169,7 +176,7 @@ func newConfigKeychainCmd() *cobra.Command {
 			} else {
 				ui.PrintKeyValue("Keychain", ui.Muted.Render("disabled"))
 			}
-			fmt.Println()
+			fmt.Fprintln(ui.HumanOutput())
 		},
 	})
 

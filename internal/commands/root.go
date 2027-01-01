@@ -106,6 +106,7 @@ func NewRootCmd() *cobra.Command {
 	addToGroup(root, groupAccess, newLoginCmd(), newLogoutCmd(), newWhoamiCmd(), newAPIKeysCmd(), newConfigCmd())
 	addToGroup(root, groupOperations, newCronCmd(), newDaemonsCmd(), newStatusCmd(), newOpenCmd(), newUICmd(), newVersionCmd(), newCompletionCmd(), newDocsCmd())
 	rejectUnknownSubcommands(root)
+	requireHelpTopic(root)
 
 	return root
 }
@@ -120,13 +121,25 @@ func rejectUnknownSubcommands(cmd *cobra.Command) {
 	}
 }
 
+func requireHelpTopic(root *cobra.Command) {
+	root.InitDefaultHelpCmd()
+	for _, child := range root.Commands() {
+		if child.Name() == helpCommandName {
+			child.Args = helpTopic
+		}
+	}
+}
+
 func isCommandGroup(cmd *cobra.Command) bool {
 	return cmd.HasSubCommands() && !cmd.Runnable()
 }
 
 func noUnknownSubcommand(cmd *cobra.Command, args []string) error {
-	if len(args) == 0 || args[0] == helpCommandName {
+	if len(args) == 0 {
 		return nil
+	}
+	if args[0] == helpCommandName {
+		return rejectExtraArgs(cmd, args, 1)
 	}
 	return &client.CLIError{
 		Message:    fmt.Sprintf("unknown command %q for %q", args[0], cmd.CommandPath()),
@@ -146,8 +159,8 @@ func addToGroup(root *cobra.Command, groupID string, cmds ...*cobra.Command) {
 }
 
 func newAPIClient(settings *config.Config) *client.Client {
-	api := client.New(settings.APIURL, settings.APIKey)
-	api.SetKeyFromEnvironment(settings.APIKeyFromEnv)
+	api := client.New(settings.ActiveAPIURL(), settings.ActiveAPIKey())
+	api.SetKeyFromEnvironment(settings.KeyFromEnvironment())
 	return api
 }
 

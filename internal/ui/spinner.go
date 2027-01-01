@@ -54,13 +54,18 @@ func (m spinnerModel) View() tea.View {
 	return tea.NewView(fmt.Sprintf("  %s %s", m.spinner.View(), Muted.Render(m.message)))
 }
 
+func newSpinnerProgram(message string, options ...tea.ProgramOption) *tea.Program {
+	options = append(options, tea.WithColorProfile(painter.profile), tea.WithOutput(HumanOutput()))
+	return tea.NewProgram(newSpinnerModel(message), options...)
+}
+
 func RunWithSpinner(message string, fn func() error) error {
 	if !IsInteractive() {
 		fmt.Fprintf(os.Stderr, "  %s\n", message)
 		return fn()
 	}
 
-	p := tea.NewProgram(newSpinnerModel(message), tea.WithColorProfile(painter.profile))
+	p := newSpinnerProgram(message)
 	return runAlongside(func() error {
 		_, err := p.Run()
 		return err

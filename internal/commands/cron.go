@@ -64,6 +64,7 @@ func newCronListCmd() *cobra.Command {
 		Aliases: []string{"ls"},
 		Short:   "List cron jobs",
 		Example: "  dcs cron list\n  dcs cron list --server web-1",
+		Args:    noArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if err := requireAuth(); err != nil {
 				return fmt.Errorf("auth: %w", err)
@@ -135,6 +136,7 @@ func newCronCreateCmd() *cobra.Command {
 		Use:     "create",
 		Short:   "Create a new cron job",
 		Example: "  dcs cron create\n  dcs cron create --name nightly-backup --command '/usr/bin/pg_dump mydb' --schedule '0 2 * * *'",
+		Args:    noArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if err := requireAuth(); err != nil {
 				return fmt.Errorf("auth: %w", err)
@@ -220,7 +222,7 @@ func newCronDeleteCmd() *cobra.Command {
 		Aliases: []string{"rm", "remove"},
 		Short:   "Delete a cron job",
 		Example: "  dcs cron delete nightly-backup\n  dcs cron delete nightly-backup --force",
-		Args:    cobra.ExactArgs(1),
+		Args:    exactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if err := requireAuth(); err != nil {
 				return fmt.Errorf("auth: %w", err)
@@ -272,7 +274,7 @@ func newCronRunCmd() *cobra.Command {
 		Use:     "run <name-or-id>",
 		Short:   "Trigger a cron job manually",
 		Example: "  dcs cron run nightly-backup",
-		Args:    cobra.ExactArgs(1),
+		Args:    exactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if err := requireAuth(); err != nil {
 				return fmt.Errorf("auth: %w", err)
@@ -314,7 +316,7 @@ func newCronHistoryCmd() *cobra.Command {
 		Aliases: []string{"executions"},
 		Short:   "Show cron job execution history",
 		Example: "  dcs cron history nightly-backup",
-		Args:    cobra.ExactArgs(1),
+		Args:    exactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if err := requireAuth(); err != nil {
 				return fmt.Errorf("auth: %w", err)

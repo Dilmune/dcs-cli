@@ -31,13 +31,14 @@ type versionCheckResult struct {
 var latestVersionCh = make(chan string, 1)
 
 func checkVersionInBackground() {
+	results := latestVersionCh
 	go func() {
 		version, err := getLatestVersion()
 		if err != nil || version == "" {
-			latestVersionCh <- ""
+			results <- ""
 			return
 		}
-		latestVersionCh <- version
+		results <- version
 	}()
 }
 

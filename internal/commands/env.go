@@ -3,13 +3,13 @@ package commands
 import (
 	"context"
 	"fmt"
-	"os"
+	"maps"
+	"slices"
 	"strings"
 
 	"github.com/spf13/cobra"
 
 	"github.com/dilmune/dcs-cli/internal/client"
-	"github.com/dilmune/dcs-cli/internal/config"
 	"github.com/dilmune/dcs-cli/internal/ui"
 )
 
@@ -28,9 +28,11 @@ func newEnvCmd() *cobra.Command {
 }
 
 func getProjectContext() (serverID, siteID string, err error) {
-	cwd, _ := os.Getwd()
-	pc, err := config.LoadProjectConfig(cwd)
+	pc, err := linkedProject()
 	if err != nil {
+		return "", "", err
+	}
+	if pc.ServerID == "" || pc.SiteID == "" {
 		return "", "", client.ErrNoProjectConfig
 	}
 	return pc.ServerID, pc.SiteID, nil
@@ -71,6 +73,7 @@ func newEnvListCmd() *cobra.Command {
 		Aliases: []string{"ls"},
 		Short:   "List environment variables",
 		Example: "  dcs env list\n  dcs env list --show-values",
+		Args:    noArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if err := requireAuth(); err != nil {
 				return fmt.Errorf("auth: %w", err)
@@ -102,19 +105,15 @@ func newEnvListCmd() *cobra.Command {
 			}
 
 			fmt.Println()
-			for k, v := range envVars {
-				if showValues {
-					fmt.Printf("  %s=%s\n", ui.Bold.Render(k), v)
-				} else {
-					truncated := v
-					if len(truncated) > 40 {
-						truncated = truncated[:40] + "..."
-					}
-					fmt.Printf("  %s=%s\n", ui.Bold.Render(k), ui.Muted.Render(truncated))
+			for _, k := range slices.Sorted(maps.Keys(envVars)) {
+				v := envVars[k]
+				if !showValues {
+					v = ui.Muted.Render(concealedValue(v))
 				}
+				fmt.Printf("  %s=%s\n", ui.Bold.Render(k), v)
 			}
-			if !showValues {
-				fmt.Printf("\n  %s\n", ui.Muted.Render("Use --show-values to reveal full values."))
+			if !showValues && hasHiddenValue(envVars) {
+				fmt.Printf("\n  %s\n", ui.Muted.Render(hintHiddenValues))
 			}
 			fmt.Println()
 			return nil
@@ -124,12 +123,28 @@ func newEnvListCmd() *cobra.Command {
 	return cmd
 }
 
+func concealedValue(value string) string {
+	if value == "" {
+		return valueEmpty
+	}
+	return valueHidden
+}
+
+func hasHiddenValue(vars map[string]string) bool {
+	for _, value := range vars {
+		if value != "" {
+			return true
+		}
+	}
+	return false
+}
+
 func newEnvGetCmd() *cobra.Command {
 	return &cobra.Command{
 		Use:     "get <KEY>",
 		Short:   "Get a single environment variable",
 		Example: "  dcs env get DATABASE_URL",
-		Args:    cobra.ExactArgs(1),
+		Args:    exactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if err := requireAuth(); err != nil {
 				return fmt.Errorf("auth: %w", err)
@@ -166,7 +181,7 @@ func newEnvSetCmd() *cobra.Command {
 		Short: "Set environment variables",
 		Example: `  dcs env set DATABASE_URL=postgres://localhost/mydb
   dcs env set API_KEY=secret NODE_ENV=production`,
-		Args: cobra.MinimumNArgs(1),
+		Args: environmentAssignments,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if err := requireAuth(); err != nil {
 				return fmt.Errorf("auth: %w", err)
@@ -179,11 +194,8 @@ func newEnvSetCmd() *cobra.Command {
 
 			updates := make(map[string]string)
 			for _, arg := range args {
-				parts := strings.SplitN(arg, "=", 2)
-				if len(parts) != 2 {
-					return fmt.Errorf("invalid environment assignment: expected KEY=VALUE")
-				}
-				updates[parts[0]] = parts[1]
+				key, value, _ := strings.Cut(arg, environmentAssign)
+				updates[key] = value
 			}
 
 			err = ui.RunWithSpinner("Updating environment variables...", func() error {
@@ -219,7 +231,7 @@ func newEnvRmCmd() *cobra.Command {
 		Use:     "rm <KEY>",
 		Short:   "Remove an environment variable",
 		Example: "  dcs env rm DATABASE_URL",
-		Args:    cobra.ExactArgs(1),
+		Args:    exactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if err := requireAuth(); err != nil {
 				return fmt.Errorf("auth: %w", err)

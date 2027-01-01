@@ -53,7 +53,9 @@ depends on color.
 
 Prints the workspace overview, static: brand line, account line, then the
 six areas with their live counts in the same typography as `dcs ui`. The
-JSON shape is unchanged.
+account line names the account of the key in use, or `Account unknown`. With
+`DCS_API_KEY` set it ends in ` · key from DCS_API_KEY`, and a long name is cut
+before that suffix. The JSON shape is unchanged.
 
 ## Help
 

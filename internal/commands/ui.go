@@ -19,7 +19,7 @@ func newUICmd() *cobra.Command {
 		Use:   "ui",
 		Short: "Open the interactive cloud workspace",
 		Long:  "Browse servers and sites, and explore the CLI's command reference.\nThis optional workspace is read-only; it never runs the displayed commands.\nRequires an interactive terminal. Existing commands and JSON output are unchanged.",
-		Args:  cobra.NoArgs,
+		Args:  noArgs,
 		PersistentPreRunE: func(cmd *cobra.Command, _ []string) error {
 			if err := validateUIFlags(cmd); err != nil {
 				return fmt.Errorf("open workspace: %w", err)

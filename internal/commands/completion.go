@@ -33,7 +33,7 @@ PowerShell:
   PS> dcs completion powershell | Out-String | Invoke-Expression
 `,
 		Example:   "  dcs completion bash\n  dcs completion zsh\n  source <(dcs completion bash)",
-		Args:      cobra.ExactValidArgs(1),
+		Args:      completionArgs,
 		ValidArgs: []string{"bash", "zsh", "fish", "powershell"},
 		RunE: func(cmd *cobra.Command, args []string) error {
 			switch args[0] {

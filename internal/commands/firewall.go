@@ -238,6 +238,7 @@ func newFirewallListCmd() *cobra.Command {
 		Aliases: []string{"ls"},
 		Short:   "List firewall rules",
 		Example: "  dcs firewall list\n  dcs firewall list --server web-1",
+		Args:    noArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if err := requireAuth(); err != nil {
 				return fmt.Errorf("auth: %w", err)
@@ -313,6 +314,7 @@ func newFirewallAddCmd() *cobra.Command {
 		Aliases: []string{"create"},
 		Short:   "Add a firewall rule",
 		Example: "  dcs firewall add --port 443\n  dcs firewall add --port 3306 --from 10.0.0.0/8 --comment 'DB access'",
+		Args:    noArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if err := requireAuth(); err != nil {
 				return fmt.Errorf("auth: %w", err)
@@ -383,7 +385,7 @@ func newFirewallRemoveCmd() *cobra.Command {
 		Aliases: []string{"remove", "delete"},
 		Short:   "Remove a firewall rule",
 		Example: "  dcs firewall rm 3\n  dcs firewall rm 3 --force",
-		Args:    cobra.ExactArgs(1),
+		Args:    exactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if err := requireAuth(); err != nil {
 				return fmt.Errorf("auth: %w", err)
@@ -440,6 +442,7 @@ func newFirewallToggleCmd() *cobra.Command {
 		Use:     "toggle",
 		Short:   "Enable or disable the firewall",
 		Example: "  dcs firewall toggle\n  dcs firewall toggle --enable\n  dcs firewall toggle --disable",
+		Args:    noArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if err := requireAuth(); err != nil {
 				return fmt.Errorf("auth: %w", err)
