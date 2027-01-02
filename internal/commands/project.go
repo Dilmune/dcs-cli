@@ -33,7 +33,7 @@ func isAbsent(path string) bool {
 }
 
 func unusableProjectFile(path string, err error) *client.CLIError {
-	failure := &client.CLIError{Suggestion: fmt.Sprintf(hintProjectRewrite, path), Err: err, Verbatim: true}
+	failure := &client.CLIError{Suggestion: fmt.Sprintf(hintProjectRewrite, path), Err: err}
 	var syntax *config.ProjectSyntaxError
 	var wrongType *json.UnmarshalTypeError
 	var unreadable *fs.PathError

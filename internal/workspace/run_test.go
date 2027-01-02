@@ -54,8 +54,8 @@ func TestWorkspaceModelPaintsWithTheProfileItIsGiven(t *testing.T) {
 		profile colorprofile.Profile
 		want    string
 	}{
-		{colorprofile.TrueColor, "\x1b[38;2;125;128;134mLoading...\x1b[m"},
-		{colorprofile.ANSI256, "\x1b[38;5;244mLoading...\x1b[m"},
+		{colorprofile.TrueColor, "\x1b[38;2;147;149;153mLoading...\x1b[m"},
+		{colorprofile.ANSI256, "\x1b[38;5;246mLoading...\x1b[m"},
 		{colorprofile.ANSI, "\x1b[37mLoading...\x1b[m"},
 		{colorprofile.NoTTY, "Loading..."},
 	}

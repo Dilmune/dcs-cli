@@ -106,7 +106,7 @@ func logIn(ctx context.Context, apiKey string) error {
 func loginFailure(apiURL string, err error) *client.CLIError {
 	var answered *client.APIError
 	var network net.Error
-	failure := &client.CLIError{Err: err, Verbatim: true}
+	failure := &client.CLIError{Err: err}
 	switch {
 	case errors.Is(err, client.ErrNotAuthenticated):
 		failure.Message, failure.Suggestion = messageKeyRejected, hintKeyRejected
@@ -132,7 +132,6 @@ func otherServerRefusal(apiURL string) *client.CLIError {
 	return &client.CLIError{
 		Message:    messageOtherServer,
 		Suggestion: fmt.Sprintf(hintOtherServer, repeatableURL(apiURL)),
-		Verbatim:   true,
 	}
 }
 
@@ -143,9 +142,9 @@ func isUsableAPIURL(raw string) bool {
 
 func invalidURLRefusal(fromEnvironment bool) *client.CLIError {
 	if fromEnvironment {
-		return &client.CLIError{Message: messageInvalidEnvURL, Suggestion: hintInvalidEnvURL, Verbatim: true}
+		return &client.CLIError{Message: messageInvalidEnvURL, Suggestion: hintInvalidEnvURL}
 	}
-	return &client.CLIError{Message: messageInvalidSavedURL, Suggestion: hintInvalidSavedURL, Verbatim: true}
+	return &client.CLIError{Message: messageInvalidSavedURL, Suggestion: hintInvalidSavedURL}
 }
 
 func repeatableURL(raw string) string {

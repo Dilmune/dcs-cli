@@ -52,7 +52,7 @@ func Palette(mode Mode) Tokens {
 	default:
 		return Tokens{
 			Accent:  oklch(.70, accentChroma, accentHue),
-			Muted:   oklch(.60, .01, 260),
+			Muted:   oklch(.67, .006, 260),
 			Divider: oklch(.34, .008, 260),
 			Success: oklch(.75, .16, 150),
 			Warning: oklch(.80, .15, 85),
@@ -260,15 +260,6 @@ const (
 	BillingGracePeriod = "grace_period"
 	BillingSuspended   = StatusSuspended
 	BillingDelinquent  = StatusDelinquent
-)
-
-const (
-	EventError         = "error"
-	EventSuccess       = "success"
-	EventCompleted     = "completed"
-	EventProgress      = "progress"
-	EventDeploy        = "deploy"
-	EventStatusChanged = "status_changed"
 )
 
 const (

@@ -44,7 +44,7 @@ func newSSHCmd() *cobra.Command {
 
 			server, err := selectServer()
 			if err != nil {
-				return fmt.Errorf("selectServer: %w", ui.ExplainNonInteractive(err, "Name the server: dcs ssh <server>."))
+				return fmt.Errorf("choose server: %w", ui.ExplainNonInteractive(err, "Name the server: dcs ssh <server>."))
 			}
 
 			return sshIntoServer(server.ID)
@@ -67,12 +67,12 @@ func newInitCmd() *cobra.Command {
 
 			server, err := selectServer()
 			if err != nil {
-				return fmt.Errorf("selectServer: %w", err)
+				return fmt.Errorf("choose server: %w", err)
 			}
 
 			site, err := selectSite(server.ID)
 			if err != nil {
-				return fmt.Errorf("selectSite: %w", err)
+				return fmt.Errorf("choose site: %w", err)
 			}
 
 			cwd, _ := os.Getwd()
@@ -84,7 +84,7 @@ func newInitCmd() *cobra.Command {
 			}
 
 			if err := config.SaveProjectConfig(cwd, pc); err != nil {
-				return fmt.Errorf("SaveProjectConfig: %w", err)
+				return fmt.Errorf("save project: %w", err)
 			}
 
 			ui.PrintSuccess("Project linked!")

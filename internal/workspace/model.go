@@ -224,7 +224,7 @@ func (m model) updateKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		}
 	case "enter":
 		results := m.results()
-		if !m.pending && len(results) > 0 {
+		if !m.pending && !m.hasError() && len(results) > 0 {
 			return m.open(results[m.cursor].item)
 		}
 	}

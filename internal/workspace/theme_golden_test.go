@@ -32,9 +32,9 @@ var goldenSamples = []struct {
 	{"subtitle description only", func(s styles) string { return s.subtitle(Item{Description: "hetzner · hel1"}) }},
 	{"key value", func(s styles) string { return s.keyValueLines(Field{"IPv4", "203.0.113.10"}, 80)[0] }},
 	{"key value status", func(s styles) string { return s.keyValueLines(Field{LabelStatus, "active"}, 80)[0] }},
-	{"logo face", func(s styles) string { return s.logoFace.Render("▀") }},
-	{"logo side", func(s styles) string { return s.logoSide.Render("▀") }},
-	{"logo accent", func(s styles) string { return s.logoAccent.Render("▀") }},
+	{"logo face", func(s styles) string { return s.logo.face.Render("▀") }},
+	{"logo side", func(s styles) string { return s.logo.side.Render("▀") }},
+	{"logo accent", func(s styles) string { return s.logo.accent.Render("▀") }},
 }
 
 var goldenLight = map[string]string{
@@ -55,9 +55,9 @@ var goldenLight = map[string]string{
 	"subtitle description only":       "\x1b[38;2;95;99;106mhetzner · hel1\x1b[m",
 	"key value":                       "\x1b[38;2;95;99;106m        IPv4\x1b[m  203.0.113.10",
 	"key value status":                "\x1b[38;2;95;99;106m      Status\x1b[m  \x1b[38;2;5;137;62m● active\x1b[m",
-	"logo face":                       "\x1b[38;2;255;255;215m▀\x1b[m",
-	"logo side":                       "\x1b[38;2;255;215;175m▀\x1b[m",
-	"logo accent":                     "\x1b[38;2;215;135;95m▀\x1b[m",
+	"logo face":                       "\x1b[38;2;254;240;211m▀\x1b[m",
+	"logo side":                       "\x1b[38;2;218;199;178m▀\x1b[m",
+	"logo accent":                     "\x1b[38;2;203;74;42m▀\x1b[m",
 }
 
 var goldenDim = map[string]string{
@@ -78,14 +78,14 @@ var goldenDim = map[string]string{
 	"subtitle description only":       "\x1b[38;2;90;80;75mhetzner · hel1\x1b[m",
 	"key value":                       "\x1b[38;2;90;80;75m        IPv4\x1b[m  203.0.113.10",
 	"key value status":                "\x1b[38;2;90;80;75m      Status\x1b[m  \x1b[38;2;5;137;62m● active\x1b[m",
-	"logo face":                       "\x1b[38;2;255;255;215m▀\x1b[m",
-	"logo side":                       "\x1b[38;2;255;215;175m▀\x1b[m",
-	"logo accent":                     "\x1b[38;2;215;135;95m▀\x1b[m",
+	"logo face":                       "\x1b[38;2;254;240;211m▀\x1b[m",
+	"logo side":                       "\x1b[38;2;218;199;178m▀\x1b[m",
+	"logo accent":                     "\x1b[38;2;203;74;42m▀\x1b[m",
 }
 
 var goldenDark = map[string]string{
 	"title":                           "\x1b[1mYour servers\x1b[m",
-	"muted":                           "\x1b[38;2;125;128;134mLoading...\x1b[m",
+	"muted":                           "\x1b[38;2;147;149;153mLoading...\x1b[m",
 	"accent":                          "\x1b[38;2;240;116;86m›\x1b[m",
 	"pane separator":                  "\x1b[38;2;54;56;60m│\x1b[m",
 	"footer rule":                     "\x1b[38;2;54;56;60m────\x1b[m",
@@ -94,16 +94,16 @@ var goldenDark = map[string]string{
 	"danger":                          "\x1b[38;2;247;93;89m✗\x1b[m",
 	"status active":                   "\x1b[38;2;85;201;117m● active\x1b[m",
 	"status provisioning":             "\x1b[38;2;234;181;50m◐ provisioning\x1b[m",
-	"status off":                      "\x1b[38;2;125;128;134m○ off\x1b[m",
+	"status off":                      "\x1b[38;2;147;149;153m○ off\x1b[m",
 	"status failed":                   "\x1b[38;2;247;93;89m✕ failed\x1b[m",
-	"subtitle status and description": "\x1b[38;2;85;201;117m● active\x1b[m\x1b[38;2;125;128;134m · hetzner · hel1\x1b[m",
+	"subtitle status and description": "\x1b[38;2;85;201;117m● active\x1b[m\x1b[38;2;147;149;153m · hetzner · hel1\x1b[m",
 	"subtitle status only":            "\x1b[38;2;247;93;89m✕ failed\x1b[m",
-	"subtitle description only":       "\x1b[38;2;125;128;134mhetzner · hel1\x1b[m",
-	"key value":                       "\x1b[38;2;125;128;134m        IPv4\x1b[m  203.0.113.10",
-	"key value status":                "\x1b[38;2;125;128;134m      Status\x1b[m  \x1b[38;2;85;201;117m● active\x1b[m",
-	"logo face":                       "\x1b[38;2;255;255;215m▀\x1b[m",
-	"logo side":                       "\x1b[38;2;255;215;175m▀\x1b[m",
-	"logo accent":                     "\x1b[38;2;215;135;95m▀\x1b[m",
+	"subtitle description only":       "\x1b[38;2;147;149;153mhetzner · hel1\x1b[m",
+	"key value":                       "\x1b[38;2;147;149;153m        IPv4\x1b[m  203.0.113.10",
+	"key value status":                "\x1b[38;2;147;149;153m      Status\x1b[m  \x1b[38;2;85;201;117m● active\x1b[m",
+	"logo face":                       "\x1b[38;2;254;240;211m▀\x1b[m",
+	"logo side":                       "\x1b[38;2;218;199;178m▀\x1b[m",
+	"logo accent":                     "\x1b[38;2;203;74;42m▀\x1b[m",
 }
 
 var goldenPlain = map[string]string{

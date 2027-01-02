@@ -8,6 +8,7 @@ import (
 	"net/url"
 	"os"
 	"os/exec"
+	"slices"
 	"strings"
 
 	"charm.land/huh/v2"
@@ -115,9 +116,24 @@ func newServersCmd() *cobra.Command {
 	return cmd
 }
 
-var serverListFixedColumns = []bool{false, true, true, true, false, true}
+const serverListMinColWidth = len("Region")
 
-const serverStatusColumn = 1
+var serverListFixedColumns = []bool{false, true, false, false, true, true}
+
+const (
+	serverStatusColumn = 1
+	serverSizeColumn   = 4
+)
+
+func withShortSizes(rows [][]string) [][]string {
+	short := strings.NewReplacer(" RAM · ", "/")
+	shown := make([][]string, len(rows))
+	for i, row := range rows {
+		shown[i] = slices.Clone(row)
+		shown[i][serverSizeColumn] = short.Replace(row[serverSizeColumn])
+	}
+	return shown
+}
 
 func newServersListCmd() *cobra.Command {
 	return &cobra.Command{
@@ -160,7 +176,7 @@ func newServersListCmd() *cobra.Command {
 			}
 
 			fmt.Println()
-			ui.PrintTableFixed(headers, ui.WithStatusColumns(rows, serverStatusColumn), serverListFixedColumns)
+			ui.PrintTableWithMinimum(headers, ui.WithStatusColumns(withShortSizes(rows), serverStatusColumn), serverListFixedColumns, serverListMinColWidth)
 			return nil
 		},
 	}
@@ -196,7 +212,7 @@ func newServersCreateCmd() *cobra.Command {
 				server, err = createServerInteractive()
 			}
 			if err != nil {
-				return fmt.Errorf("createServerInteractive: %w", err)
+				return fmt.Errorf("create server: %w", err)
 			}
 
 			if wait && server != nil {
@@ -213,7 +229,7 @@ func newServersCreateCmd() *cobra.Command {
 					case "active", "running":
 						return true, nil
 					case "error", "failed":
-						return false, fmt.Errorf("server provisioning failed")
+						return false, &client.CLIError{Message: messageServerFailed, Suggestion: fmt.Sprintf(hintServerFailed, server.ID)}
 					}
 					return false, nil
 				})
@@ -381,7 +397,7 @@ func newServersInfoCmd() *cobra.Command {
 
 			server, err := resolveServer(args[0])
 			if err != nil {
-				return fmt.Errorf("resolveServer: %w", err)
+				return fmt.Errorf("find server: %w", err)
 			}
 
 			resp, err := apiClient.Get(context.Background(), client.PathServer(server.ID), nil)
@@ -431,7 +447,7 @@ func newServersDeleteCmd() *cobra.Command {
 
 			server, err := resolveServer(args[0])
 			if err != nil {
-				return fmt.Errorf("resolveServer: %w", err)
+				return fmt.Errorf("find server: %w", err)
 			}
 
 			if jsonOutput {
@@ -439,7 +455,7 @@ func newServersDeleteCmd() *cobra.Command {
 			}
 
 			if !force {
-				confirmed, err := confirmForceable(fmt.Sprintf("Delete server %s? This cannot be undone.", ui.Bold.Render(server.Name)))
+				confirmed, err := confirmForceable(fmt.Sprintf("Delete server %s? This cannot be undone.", server.Name))
 				if err != nil {
 					return fmt.Errorf("confirm: %w", err)
 				}
@@ -456,7 +472,7 @@ func newServersDeleteCmd() *cobra.Command {
 				return nil
 			})
 			if err != nil {
-				return fmt.Errorf("Errorf: %w", err)
+				return fmt.Errorf("delete server: %w", err)
 			}
 
 			ui.PrintSuccess(fmt.Sprintf("Server %s deleted.", server.Name))
@@ -482,11 +498,11 @@ func newServersRebootCmd() *cobra.Command {
 
 			server, err := resolveServer(args[0])
 			if err != nil {
-				return fmt.Errorf("resolveServer: %w", err)
+				return fmt.Errorf("find server: %w", err)
 			}
 
 			if !force {
-				confirmed, err := confirmForceable(fmt.Sprintf("Reboot server %s?", ui.Bold.Render(server.Name)))
+				confirmed, err := confirmForceable(fmt.Sprintf("Reboot server %s?", server.Name))
 				if err != nil {
 					return fmt.Errorf("confirm: %w", err)
 				}
@@ -503,7 +519,7 @@ func newServersRebootCmd() *cobra.Command {
 				return nil
 			})
 			if err != nil {
-				return fmt.Errorf("Errorf: %w", err)
+				return fmt.Errorf("reboot server: %w", err)
 			}
 
 			ui.PrintSuccess(fmt.Sprintf("Server %s is rebooting.", server.Name))
@@ -545,7 +561,7 @@ func newServersCredentialsCmd() *cobra.Command {
 
 			server, err := resolveServer(args[0])
 			if err != nil {
-				return fmt.Errorf("resolveServer: %w", err)
+				return fmt.Errorf("find server: %w", err)
 			}
 
 			resp, err := apiClient.Get(context.Background(), client.PathServerCredentials(server.ID), nil)
@@ -596,48 +612,10 @@ func newServersEventsCmd() *cobra.Command {
 
 			server, err := resolveServer(args[0])
 			if err != nil {
-				return fmt.Errorf("resolveServer: %w", err)
+				return fmt.Errorf("find server: %w", err)
 			}
 
-			resp, err := apiClient.Get(context.Background(), client.PathServerEvents(server.ID), nil)
-			if err != nil {
-				return fmt.Errorf("fetch: %w", err)
-			}
-
-			if jsonOutput {
-				ui.PrintJSONRaw(resp.Data)
-				return nil
-			}
-
-			events, err := client.Decode[[]struct {
-				Type      string `json:"type"`
-				Message   string `json:"message"`
-				CreatedAt string `json:"created_at"`
-			}](resp)
-			if err != nil {
-				return fmt.Errorf("decode response: %w", err)
-			}
-
-			if len(events) == 0 {
-				ui.PrintInfo("No events found.")
-				return nil
-			}
-
-			fmt.Println()
-			for _, e := range events {
-				icon := ui.Muted.Render("●")
-				switch e.Type {
-				case "error":
-					icon = ui.Error.Render("●")
-				case "success", "completed":
-					icon = ui.Success.Render("●")
-				case "progress":
-					icon = ui.Warning.Render("●")
-				}
-				fmt.Printf("  %s %s  %s\n", icon, e.CreatedAt, e.Message)
-			}
-			fmt.Println()
-			return nil
+			return showRecentEvents(server.ID)
 		},
 	}
 }
@@ -665,7 +643,7 @@ func addServerFlag(cmd *cobra.Command, value *string) {
 func sshIntoServer(nameOrID string) error {
 	server, err := resolveServer(nameOrID)
 	if err != nil {
-		return fmt.Errorf("resolveServer: %w", err)
+		return fmt.Errorf("find server: %w", err)
 	}
 
 	if server.IPv4 == "" {

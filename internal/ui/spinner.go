@@ -10,15 +10,21 @@ import (
 	tea "charm.land/bubbletea/v2"
 )
 
-const spinnerFrameInterval = 80 * time.Millisecond
+const (
+	spinnerFrameInterval = 80 * time.Millisecond
+	loadingDelay         = 150 * time.Millisecond
+)
 
 type spinnerModel struct {
 	spinner spinner.Model
 	message string
+	shown   bool
 	done    bool
 }
 
 type spinnerDoneMsg struct{}
+
+type spinnerShowMsg struct{}
 
 func newSpinnerModel(message string) spinnerModel {
 	s := spinner.New()
@@ -31,11 +37,14 @@ func newSpinnerModel(message string) spinnerModel {
 }
 
 func (m spinnerModel) Init() tea.Cmd {
-	return m.spinner.Tick
+	return tea.Tick(loadingDelay, func(time.Time) tea.Msg { return spinnerShowMsg{} })
 }
 
 func (m spinnerModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch msg.(type) {
+	case spinnerShowMsg:
+		m.shown = true
+		return m, m.spinner.Tick
 	case spinnerDoneMsg:
 		m.done = true
 		return m, tea.Quit
@@ -48,7 +57,7 @@ func (m spinnerModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 }
 
 func (m spinnerModel) View() tea.View {
-	if m.done {
+	if m.done || !m.shown {
 		return tea.NewView("")
 	}
 	return tea.NewView(fmt.Sprintf("  %s %s", m.spinner.View(), Muted.Render(m.message)))
@@ -60,6 +69,9 @@ func newSpinnerProgram(message string, options ...tea.ProgramOption) *tea.Progra
 }
 
 func RunWithSpinner(message string, fn func() error) error {
+	if quiet {
+		return fn()
+	}
 	if !IsInteractive() {
 		fmt.Fprintf(os.Stderr, "  %s\n", message)
 		return fn()

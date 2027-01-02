@@ -2,6 +2,7 @@ package commands
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"maps"
 	"slices"
@@ -38,6 +39,10 @@ func getProjectContext() (serverID, siteID string, err error) {
 	return pc.ServerID, pc.SiteID, nil
 }
 
+func variableNotFound(name string) error {
+	return &client.CLIError{Message: fmt.Sprintf(messageVariableNotFound, name), Suggestion: hintVariableNotFound}
+}
+
 func decodeEnvironment(resp *client.APIResponse) (map[string]string, error) {
 	result, err := client.Decode[struct {
 		Vars map[string]*string `json:"vars"`
@@ -46,12 +51,12 @@ func decodeEnvironment(resp *client.APIResponse) (map[string]string, error) {
 		return nil, fmt.Errorf("decode environment: %w", err)
 	}
 	if result.Vars == nil {
-		return nil, fmt.Errorf("environment response is missing vars")
+		return nil, client.UnreadableReply(errors.New("environment response is missing vars"))
 	}
 	vars := make(map[string]string, len(result.Vars))
 	for key, value := range result.Vars {
 		if value == nil {
-			return nil, fmt.Errorf("environment response contains a null value")
+			return nil, client.UnreadableReply(errors.New("environment response contains a null value"))
 		}
 		vars[key] = *value
 	}
@@ -81,7 +86,7 @@ func newEnvListCmd() *cobra.Command {
 
 			serverID, siteID, err := getProjectContext()
 			if err != nil {
-				return fmt.Errorf("getProjectContext: %w", err)
+				return fmt.Errorf("read project: %w", err)
 			}
 
 			resp, err := apiClient.Get(context.Background(), client.PathSiteEnv(serverID, siteID), nil)
@@ -152,7 +157,7 @@ func newEnvGetCmd() *cobra.Command {
 
 			serverID, siteID, err := getProjectContext()
 			if err != nil {
-				return fmt.Errorf("getProjectContext: %w", err)
+				return fmt.Errorf("read project: %w", err)
 			}
 
 			envVars, err := fetchEnvironment(cmd.Context(), serverID, siteID)
@@ -168,7 +173,7 @@ func newEnvGetCmd() *cobra.Command {
 				}
 				fmt.Println(val)
 			} else {
-				return fmt.Errorf("environment variable %s not found", key)
+				return variableNotFound(key)
 			}
 			return nil
 		},
@@ -189,7 +194,7 @@ func newEnvSetCmd() *cobra.Command {
 
 			serverID, siteID, err := getProjectContext()
 			if err != nil {
-				return fmt.Errorf("getProjectContext: %w", err)
+				return fmt.Errorf("read project: %w", err)
 			}
 
 			updates := make(map[string]string)
@@ -213,7 +218,7 @@ func newEnvSetCmd() *cobra.Command {
 				return nil
 			})
 			if err != nil {
-				return fmt.Errorf("Errorf: %w", err)
+				return fmt.Errorf("update environment variables: %w", err)
 			}
 
 			if jsonOutput {
@@ -239,7 +244,7 @@ func newEnvRmCmd() *cobra.Command {
 
 			serverID, siteID, err := getProjectContext()
 			if err != nil {
-				return fmt.Errorf("getProjectContext: %w", err)
+				return fmt.Errorf("read project: %w", err)
 			}
 
 			err = ui.RunWithSpinner("Removing environment variable...", func() error {
@@ -248,7 +253,7 @@ func newEnvRmCmd() *cobra.Command {
 					return fmt.Errorf("read existing variables: %w", err)
 				}
 				if _, ok := vars[args[0]]; !ok {
-					return fmt.Errorf("environment variable %s not found", args[0])
+					return variableNotFound(args[0])
 				}
 				delete(vars, args[0])
 				_, err = apiClient.Put(cmd.Context(), client.PathSiteEnv(serverID, siteID), map[string]map[string]string{"vars": vars})
@@ -258,7 +263,7 @@ func newEnvRmCmd() *cobra.Command {
 				return nil
 			})
 			if err != nil {
-				return fmt.Errorf("Errorf: %w", err)
+				return fmt.Errorf("remove environment variable: %w", err)
 			}
 
 			if jsonOutput {

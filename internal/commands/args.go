@@ -4,11 +4,13 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"os"
 	"regexp"
 	"slices"
 	"strings"
 	"unicode"
 
+	"charm.land/huh/v2"
 	"github.com/spf13/cobra"
 	"github.com/spf13/pflag"
 
@@ -57,7 +59,22 @@ func exactArgs(count int) cobra.PositionalArgs {
 		if err := rejectExtraArgs(cmd, args, count); err != nil {
 			return err
 		}
-		return cobra.ExactArgs(count)(cmd, args)
+		if len(args) < count {
+			return missingArgument(cmd)
+		}
+		return nil
+	}
+}
+
+func missingArgument(cmd *cobra.Command) error {
+	return &client.CLIError{Message: messageMissingArgument, Suggestion: fmt.Sprintf(hintUsage, cmd.UseLine())}
+}
+
+func explainFlagError(cmd *cobra.Command, err error) error {
+	return &client.CLIError{
+		Message:    sentenceCase(err.Error()),
+		Suggestion: fmt.Sprintf(hintSeeHelp, cmd.CommandPath()),
+		Err:        err,
 	}
 }
 
@@ -69,8 +86,8 @@ func completionArgs(cmd *cobra.Command, args []string) error {
 }
 
 func environmentAssignments(cmd *cobra.Command, args []string) error {
-	if err := cobra.MinimumNArgs(1)(cmd, args); err != nil {
-		return err
+	if len(args) == 0 {
+		return missingArgument(cmd)
 	}
 	for _, arg := range args {
 		if !strings.Contains(arg, environmentAssign) {
@@ -224,5 +241,19 @@ func shellQuote(token string) string {
 }
 
 func PrintFailure(err error) {
-	ui.PrintError(errors.New(ui.EscapeUnprintable(ui.MaskAPIKeys(client.Presented(err).Error()))))
+	if cause := client.Cause(err); debugMode && cause != nil {
+		fmt.Fprintf(os.Stderr, "  [debug] %s\n", ui.EscapeUnprintable(ui.MaskAPIKeys(cause.Error())))
+	}
+	ui.PrintError(errors.New(ui.EscapeUnprintable(ui.MaskAPIKeys(presentable(err).Error()))))
+}
+
+func presentable(err error) error {
+	if errors.Is(err, huh.ErrUserAborted) {
+		return errors.New(messageCanceled)
+	}
+	var needsTerminal *ui.NonInteractiveError
+	if errors.As(err, &needsTerminal) {
+		return needsTerminal
+	}
+	return client.Presented(err)
 }

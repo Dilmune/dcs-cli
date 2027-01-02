@@ -17,7 +17,7 @@ import (
 
 func serverFixture() Item {
 	return Item{ID: "srv-1", Title: "Fixture server", Status: "active", Description: "hetzner · hel1",
-		Fields:  []Field{{"ID", "srv-1"}, {LabelStatus, "active"}, {"Provider", "hetzner"}, {"Region", "hel1"}, {"Size", "CX22 · 2 vCPU"}, {"IPv4", "203.0.113.10"}, {"Created", "2026-01-01T00:00:00Z"}},
+		Fields:  []Field{{"ID", "srv-1"}, {"Size", "CX22 · 2 vCPU"}, {"IPv4", "203.0.113.10"}, {"Created", "2026-01-01T00:00:00Z"}},
 		Command: "dcs servers info -- 'srv-1'", Body: "Inspect only. No server changes are performed here."}
 }
 
@@ -30,9 +30,6 @@ func TestDetailPaneRightAlignsLabelsAndShowsStatusGlyph(t *testing.T) {
 		"   ● active · hetzner · hel1",
 		"   ",
 		"             ID  srv-1",
-		"         Status  ● active",
-		"       Provider  hetzner",
-		"         Region  hel1",
 		"           Size  CX22 · 2 vCPU",
 		"           IPv4  203.0.113.10",
 		"        Created  2026-01-01T00:00:00Z",
@@ -45,7 +42,7 @@ func TestDetailPaneRightAlignsLabelsAndShowsStatusGlyph(t *testing.T) {
 	view := m.render()
 	assert.NotContains(t, view, "\x1b")
 	assert.Contains(t, view, strings.Join(want, "\n"))
-	for _, line := range want[3:10] {
+	for _, line := range want[3:7] {
 		label := strings.TrimSpace(line[:len("   ")+12])
 		assert.Equal(t, 12, ansi.StringWidth(strings.TrimPrefix(line, "   ")[:12]), "label %q sits in a 12-cell column", label)
 		assert.Equal(t, "  ", line[15:17], "two spaces separate label %q from its value", label)
@@ -85,12 +82,12 @@ func TestListViewRightPaneUsesTheKeyValueBlock(t *testing.T) {
 	m.current, m.history = Item{ID: "live", Title: "Your servers", Children: []Item{serverFixture()}}, []frameState{{item: m.root}}
 	view := m.render()
 	assert.Contains(t, view, "│ ● active · hetzner · hel1")
-	assert.Contains(t, view, "│       Status  ● active")
+	assert.Equal(t, 1, strings.Count(view, "● active"), "a wide list shows each fact once")
 	assert.Contains(t, view, "│           ID  srv-1")
 	assert.NotContains(t, view, "Status  active", "the bare word never appears without its glyph")
 
 	m.width = 60
-	assert.Contains(t, m.render(), "\n   ● active · hetzner · hel1", "the stacked layout keeps the glyph on the subtitle")
+	assert.Contains(t, m.render(), "› Fixture server  ● active  hetzner · hel1", "a narrow list shows the facts on the row")
 }
 
 func TestViewDeclaresTheAlternateScreenAndHidesTheCursor(t *testing.T) {
@@ -199,13 +196,12 @@ func TestKeyValueContinuationLinesHangUnderTheValueColumn(t *testing.T) {
 func TestListViewSitePickerShowsPurposeNotServerReference(t *testing.T) {
 	m := testModel()
 	m.width, m.height = 100, 30
-	picker := Item{ID: "live-sites", Title: "Choose a server", Description: "Pick the server whose sites you want to browse.", Children: []Item{{ID: "srv-1", Title: "Fixture server", Status: "active", Description: "",
-		Fields: []Field{{"Provider", "hetzner"}, {"Region", "hel1"}, {"IPv4", "203.0.113.10"}}, Request: &Request{Kind: Sites, ServerID: "srv-1"}}}}
+	picker := Item{ID: "live-sites", Title: "Choose a server", Description: "Pick the server whose sites you want to browse.", Children: []Item{{ID: "srv-1", Title: "Fixture server", Status: "active", Description: "hetzner · hel1",
+		Fields: []Field{{"IPv4", "203.0.113.10"}}, Request: &Request{Kind: Sites, ServerID: "srv-1"}}}}
 	m.current, m.history = picker, []frameState{{item: m.root}}
 	view := m.render()
 	assert.Contains(t, view, "   Pick the server whose sites you want to browse.")
-	assert.Contains(t, view, "│ ● active")
-	assert.Contains(t, view, "│     Provider  hetzner")
+	assert.Contains(t, view, "│ ● active · hetzner · hel1")
 	assert.NotContains(t, view, "$ dcs servers info")
 	assert.NotContains(t, view, commandReferenceLabel)
 	assert.NotContains(t, view, "Status  ●", "the picker carries no server inspection fields")

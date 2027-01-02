@@ -3,9 +3,9 @@ package commands
 import (
 	"context"
 	"fmt"
-	"os"
 	"time"
 
+	"github.com/dilmune/dcs-cli/internal/client"
 	"github.com/dilmune/dcs-cli/internal/ui"
 )
 
@@ -18,14 +18,9 @@ func waitForCondition(message string, check func() (done bool, err error)) error
 	ctx, cancel := context.WithTimeout(context.Background(), waitTimeout)
 	defer cancel()
 
-	if ui.IsInteractive() {
-		return ui.RunWithSpinner(message, func() error {
-			return pollUntilDone(ctx, check)
-		})
-	}
-
-	fmt.Fprintf(os.Stderr, "  %s\n", message)
-	return pollUntilDone(ctx, check)
+	return ui.RunWithSpinner(message, func() error {
+		return pollUntilDone(ctx, check)
+	})
 }
 
 func pollUntilDone(ctx context.Context, check func() (bool, error)) error {
@@ -39,7 +34,7 @@ func pollUntilDone(ctx context.Context, check func() (bool, error)) error {
 		}
 		select {
 		case <-ctx.Done():
-			return fmt.Errorf("timed out waiting for operation to complete")
+			return &client.CLIError{Message: messageWaitTimedOut, Suggestion: hintWaitTimedOut}
 		case <-time.After(waitPollInterval):
 		}
 	}

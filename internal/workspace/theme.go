@@ -11,7 +11,7 @@ import (
 
 type styles struct {
 	title, muted, accent, rule, success, warning, danger lipgloss.Style
-	logoFace, logoSide, logoAccent                       lipgloss.Style
+	logo                                                 logoInks
 	selected                                             lipgloss.Style
 	asciiLogo                                            bool
 }
@@ -22,11 +22,9 @@ func newStyles(out io.Writer, mode ui.Mode, plain bool) styles {
 
 func workspaceStyles(p ui.Painter, mode ui.Mode) styles {
 	t := ui.Palette(mode)
-	face, side, terracotta := logoInks(p)
 	return styles{title: p.Bold(), muted: p.Token(t.Muted), accent: p.Token(t.Accent), rule: p.Token(t.Divider),
 		success: p.Token(t.Success), warning: p.Token(t.Warning), danger: p.Token(t.Danger),
-		logoFace: face, logoSide: side, logoAccent: terracotta,
-		selected: p.Emphasize(p.Token(t.Accent)), asciiLogo: p.Bare()}
+		logo: newLogoInks(p), selected: p.Emphasize(p.Token(t.Accent)), asciiLogo: p.Bare()}
 }
 
 func (s styles) status(word string) string {

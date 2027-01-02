@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"os/signal"
+	"strings"
 	"time"
 
 	"github.com/spf13/cobra"
@@ -35,7 +36,7 @@ func newLogsCmd() *cobra.Command {
 
 			serverID, err := getServerID(serverFlag)
 			if err != nil {
-				return fmt.Errorf("getServerID: %w", err)
+				return fmt.Errorf("find server: %w", err)
 			}
 
 			if follow {
@@ -63,13 +64,9 @@ func showRecentEvents(serverID string) error {
 		return nil
 	}
 
-	events, err := client.Decode[[]struct {
-		Type      string `json:"type"`
-		Message   string `json:"message"`
-		CreatedAt string `json:"created_at"`
-	}](resp)
+	events, err := client.Decode[[]serverEvent](resp)
 	if err != nil {
-		return fmt.Errorf("decode response: %w", err)
+		return fmt.Errorf("decode events: %w", err)
 	}
 
 	if len(events) == 0 {
@@ -77,10 +74,12 @@ func showRecentEvents(serverID string) error {
 		return nil
 	}
 
-	fmt.Println()
-	for _, e := range events {
-		printEvent(e.Type, e.CreatedAt, e.Message)
+	shown := make([]ui.Event, len(events))
+	for i, event := range events {
+		shown[i] = event.display()
 	}
+	fmt.Println()
+	ui.PrintEvents(shown)
 	fmt.Println()
 	return nil
 }
@@ -171,33 +170,19 @@ func handleWSMessage(msg *client.WSMessage) {
 			return
 		}
 
+		subject, _, _ := strings.Cut(msg.Topic, ":")
 		var detail string
 		switch {
 		case payload.OldStatus != "" && payload.NewStatus != "":
-			detail = fmt.Sprintf("[%s] %s → %s", msg.Topic, payload.OldStatus, payload.NewStatus)
+			detail = fmt.Sprintf("%s %s → %s", subject, payload.OldStatus, payload.NewStatus)
 		case payload.Message != "":
-			detail = fmt.Sprintf("[%s] %s", msg.Topic, payload.Message)
+			detail = payload.Message
 		case payload.Name != "":
-			detail = fmt.Sprintf("[%s] %s", msg.Topic, payload.Name)
-		default:
-			detail = fmt.Sprintf("[%s] %s", msg.Topic, msg.Event)
+			detail = payload.Name
 		}
 
-		printEvent(msg.Event, ts, detail)
+		ui.PrintLiveEvent(ui.Event{Type: msg.Event, Time: ts, Message: detail})
 	case client.WSTypeError:
 		ui.PrintError(fmt.Errorf("server: %s", string(msg.Payload)))
 	}
-}
-
-func printEvent(eventType, timestamp, message string) {
-	icon := ui.Muted.Render("●")
-	switch eventType {
-	case ui.EventError:
-		icon = ui.Error.Render("●")
-	case ui.EventSuccess, ui.EventCompleted:
-		icon = ui.Success.Render("●")
-	case ui.EventProgress, ui.EventDeploy, ui.EventStatusChanged:
-		icon = ui.Info.Render("●")
-	}
-	fmt.Printf("  %s %s  %s\n", icon, timestamp, message)
 }

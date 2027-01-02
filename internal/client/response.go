@@ -7,6 +7,8 @@ type APIResponse struct {
 	Data    json.RawMessage `json:"data,omitempty"`
 	Message string          `json:"message,omitempty"`
 	Meta    *Meta           `json:"meta,omitempty"`
+
+	fromChange bool
 }
 
 type Meta struct {

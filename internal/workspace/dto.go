@@ -33,8 +33,6 @@ const (
 
 func (f Field) IsStatus() bool { return f.Label == LabelStatus || f.Label == LabelSSL }
 
-type logoRow struct{ upper, lower string }
-
 type logoSize struct{ width, height int }
 
 type welcomeLayout struct {

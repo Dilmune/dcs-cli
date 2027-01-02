@@ -119,8 +119,8 @@ const (
 
 func uiSitePickerEntry(server uiServer) workspace.Item {
 	next := workspace.Request{Kind: workspace.Sites, ServerID: server.ID}
-	return workspace.Item{ID: server.ID, Title: firstUIText(server.Name, server.ID), Status: server.Status, Description: "",
-		Fields: presentUIFields([]workspace.Field{{Label: "Provider", Value: server.Provider}, {Label: "Region", Value: server.Region}, {Label: "IPv4", Value: server.IPv4}}), Request: &next}
+	return workspace.Item{ID: server.ID, Title: firstUIText(server.Name, server.ID), Status: server.Status, Description: joinUIText(server.Provider, server.Region),
+		Fields: presentUIFields([]workspace.Field{{Label: "IPv4", Value: server.IPv4}}), Request: &next}
 }
 
 func (s *uiSource) sites(ctx context.Context, req workspace.Request) (workspace.Item, error) {
@@ -187,12 +187,11 @@ func (s *uiSource) site(ctx context.Context, req workspace.Request) (workspace.I
 }
 
 func uiServerFields(server uiServer) []workspace.Field {
-	return presentUIFields([]workspace.Field{{Label: "ID", Value: server.ID}, {Label: workspace.LabelStatus, Value: server.Status}, {Label: "Provider", Value: server.Provider}, {Label: "Region", Value: server.Region},
-		{Label: "Size", Value: firstUIText(server.SizeLabel, server.Size, server.Tier)}, {Label: "IPv4", Value: server.IPv4}, {Label: "Created", Value: server.CreatedAt}})
+	return presentUIFields([]workspace.Field{{Label: "ID", Value: server.ID}, {Label: "Size", Value: firstUIText(server.SizeLabel, server.Size, server.Tier)}, {Label: "IPv4", Value: server.IPv4}, {Label: "Created", Value: server.CreatedAt}})
 }
 
 func uiSiteFields(site uiSite) []workspace.Field {
-	return presentUIFields([]workspace.Field{{Label: "ID", Value: site.ID}, {Label: "Type", Value: site.ProjectType}, {Label: workspace.LabelStatus, Value: site.Status}, {Label: workspace.LabelSSL, Value: uiSSLStatus(site.SSLEnabled)}, {Label: "Git branch", Value: site.GitBranch}, {Label: "Created", Value: site.CreatedAt}})
+	return presentUIFields([]workspace.Field{{Label: "ID", Value: site.ID}, {Label: workspace.LabelSSL, Value: uiSSLStatus(site.SSLEnabled)}, {Label: "Git branch", Value: site.GitBranch}, {Label: "Created", Value: site.CreatedAt}})
 }
 
 func uiSSLStatus(enabled *bool) string {

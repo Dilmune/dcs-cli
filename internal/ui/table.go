@@ -24,24 +24,29 @@ func PrintTable(headers []string, rows [][]string) {
 }
 
 func PrintTableFixed(headers []string, rows [][]string, fixed []bool) {
+	PrintTableWithMinimum(headers, rows, fixed, tableMinColWidth)
+}
+
+func PrintTableWithMinimum(headers []string, rows [][]string, fixed []bool, minColWidth int) {
 	if len(rows) == 0 {
 		fmt.Println(Muted.Render(leftMargin + "No results found."))
 		return
 	}
-	fmt.Print(renderTable(headers, rows, fixed, TerminalWidth()))
+	fmt.Print(renderTable(headers, rows, fixed, minColWidth, TerminalWidth()))
 }
 
-func renderTable(headers []string, rows [][]string, fixed []bool, termWidth int) string {
+func renderTable(headers []string, rows [][]string, fixed []bool, minColWidth, termWidth int) string {
 	widths := contentWidths(headers, rows)
-	for i := range widths {
+	last := len(widths) - 1
+	for i := range widths[:max(0, last)] {
 		widths[i] += tableCellPadding
 	}
-	fitToTerminal(widths, fixed, termWidth)
+	fitToTerminal(widths, fixed, minColWidth, termWidth)
 
 	var b strings.Builder
 	b.WriteString(leftMargin)
 	for i, h := range headers {
-		b.WriteString(Muted.Render(padCell(strings.ToUpper(h), widths[i])))
+		b.WriteString(Muted.Render(padColumn(strings.ToUpper(h), i, widths)))
 	}
 	b.WriteString("\n")
 
@@ -55,14 +60,28 @@ func renderTable(headers []string, rows [][]string, fixed []bool, termWidth int)
 		b.WriteString(leftMargin)
 		for i, cell := range row {
 			if i < len(widths) {
-				cell = ansi.Truncate(cell, widths[i]-tableCellPadding, tableEllipsis)
-				b.WriteString(padCell(cell, widths[i]))
+				cell = ansi.Truncate(cell, widths[i]-gutter(i, widths), tableEllipsis)
+				b.WriteString(padColumn(cell, i, widths))
 			}
 		}
 		b.WriteString("\n")
 	}
 	b.WriteString("\n")
 	return b.String()
+}
+
+func gutter(column int, widths []int) int {
+	if column == len(widths)-1 {
+		return 0
+	}
+	return tableCellPadding
+}
+
+func padColumn(cell string, column int, widths []int) string {
+	if column == len(widths)-1 {
+		return cell
+	}
+	return padCell(cell, widths[column])
 }
 
 func padCell(s string, width int) string {
@@ -89,13 +108,12 @@ func contentWidths(headers []string, rows [][]string) []int {
 	return widths
 }
 
-func fitToTerminal(widths []int, fixed []bool, termWidth int) {
+func fitToTerminal(widths []int, fixed []bool, minColWidth, termWidth int) {
 	total := tableLeftMargin
 	for _, w := range widths {
 		total += w
 	}
 	excess := total - termWidth
-	floor := tableMinColWidth + tableCellPadding
 	for excess > 0 {
 		maxIdx, maxW := -1, 0
 		for i, w := range widths {
@@ -107,7 +125,11 @@ func fitToTerminal(widths []int, fixed []bool, termWidth int) {
 				maxIdx = i
 			}
 		}
-		if maxIdx < 0 || widths[maxIdx] <= floor {
+		if maxIdx < 0 {
+			break
+		}
+		floor := minColWidth + gutter(maxIdx, widths)
+		if widths[maxIdx] <= floor {
 			break
 		}
 		shrink := min(excess, widths[maxIdx]-floor)

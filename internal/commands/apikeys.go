@@ -261,7 +261,7 @@ func newAPIKeysDeleteCmd() *cobra.Command {
 			}
 
 			if !force {
-				confirmed, err := confirmForceable(fmt.Sprintf("Delete API key %s?", ui.Bold.Render(key.Name)))
+				confirmed, err := confirmForceable(fmt.Sprintf("Delete API key %s?", key.Name))
 				if err != nil {
 					return fmt.Errorf("confirm: %w", err)
 				}
@@ -278,7 +278,7 @@ func newAPIKeysDeleteCmd() *cobra.Command {
 				return nil
 			})
 			if err != nil {
-				return fmt.Errorf("Errorf: %w", err)
+				return fmt.Errorf("delete API key: %w", err)
 			}
 
 			ui.PrintSuccess(fmt.Sprintf("API key %s deleted.", key.Name))
