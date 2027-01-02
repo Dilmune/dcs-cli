@@ -40,7 +40,7 @@ func TestStatusRendersWorkspaceOverview(t *testing.T) {
 	assert.Contains(t, out, "  Test User\n")
 	assert.NotContains(t, out, "test@example.com", "the email row is omitted when a name exists")
 	for _, want := range []string{"1  Servers", "2  Sites & deploys", "3  Databases", "4  Storage", "5  Access", "6  Operations",
-		"3 servers", "1 site", "0 databases", "Reference: buckets and files", "Reference: keys and account", "Reference: logs, environment, processes"} {
+		"3 servers", "1 site", "0 databases", "Buckets and files", "Keys and account", "Logs, environment, processes"} {
 		assert.Contains(t, out, want)
 	}
 	assert.NotContains(t, out, "\x1b")

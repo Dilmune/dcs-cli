@@ -39,7 +39,7 @@ func TestDeleteCommandOutput(t *testing.T) {
 	}{
 		{name: "JSON success", json: true, force: true, status: http.StatusOK, wantDeletes: 1},
 		{name: "JSON accepted", json: true, force: true, status: http.StatusAccepted, wantDeletes: 1},
-		{name: "JSON missing envelope", json: true, force: true, status: http.StatusNoContent, wantDeletes: 1, wantError: "parse response"},
+		{name: "JSON missing envelope", json: true, force: true, status: http.StatusNoContent, wantDeletes: 1, wantError: "It may have worked"},
 		{name: "JSON API did not confirm", json: true, force: true, unconfirmedResponse: true, status: http.StatusOK, wantDeletes: 1, wantError: "API did not confirm"},
 		{name: "JSON quiet", json: true, quiet: true, force: true, status: http.StatusOK, wantDeletes: 1},
 		{name: "JSON rejected", json: true, force: true, status: http.StatusForbidden, wantDeletes: 1, wantError: "Permission denied"},
@@ -49,7 +49,7 @@ func TestDeleteCommandOutput(t *testing.T) {
 		{name: "human success", force: true, status: http.StatusOK, wantDeletes: 1},
 		{name: "human quiet", quiet: true, force: true, status: http.StatusOK, wantDeletes: 1},
 		{name: "human rejected", force: true, status: http.StatusForbidden, wantDeletes: 1, wantError: "Permission denied"},
-		{name: "human requires confirmation", status: http.StatusOK, wantError: "interactive input\n\n  Pass --force to skip the confirmation."},
+		{name: "human requires confirmation", status: http.StatusOK, wantError: "no terminal to ask in.\n\n  Pass --force to skip the confirmation."},
 	}
 	for _, resource := range resources {
 		t.Run(resource.name, func(t *testing.T) {

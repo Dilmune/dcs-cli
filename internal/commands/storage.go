@@ -2,6 +2,7 @@ package commands
 
 import (
 	"context"
+	"encoding/xml"
 	"errors"
 	"fmt"
 	"io"
@@ -136,10 +137,10 @@ func newStorageUploadCmd() *cobra.Command {
 			localPath := args[0]
 			info, err := os.Stat(localPath)
 			if err != nil {
-				return fmt.Errorf("open %s: %w", localPath, err)
+				return cannotReadFile(localPath, err)
 			}
 			if info.IsDir() {
-				return fmt.Errorf("%s is a directory", localPath)
+				return &client.CLIError{Message: fmt.Sprintf(messageUploadFolder, localPath), Suggestion: hintUploadFolder}
 			}
 
 			filename := filepath.Base(localPath)
@@ -157,17 +158,17 @@ func newStorageUploadCmd() *cobra.Command {
 
 			f, err := os.Open(localPath)
 			if err != nil {
-				return fmt.Errorf("open file: %w", err)
+				return cannotReadFile(localPath, err)
 			}
 			defer f.Close()
 
-			fmt.Fprintln(ui.HumanOutput())
 			pw := ui.NewProgressWriter(info.Size(), "Uploading")
+			defer pw.Stop()
 			body := pw.WrapReader(f)
 
 			req, err := http.NewRequestWithContext(cmd.Context(), http.MethodPut, presign.URL, body)
 			if err != nil {
-				return fmt.Errorf("create upload request: %w", err)
+				return transferInterrupted(messageUploadInterrupted, err)
 			}
 			req.Header.Set("Content-Type", contentType)
 			req.ContentLength = info.Size()
@@ -177,18 +178,13 @@ func newStorageUploadCmd() *cobra.Command {
 
 			uploadResp, err := http.DefaultClient.Do(req)
 			if err != nil {
-				fmt.Fprintln(ui.HumanOutput())
-				return fmt.Errorf("upload file: %w", err)
+				return transferInterrupted(messageUploadInterrupted, err)
 			}
 			defer uploadResp.Body.Close()
 
 			if uploadResp.StatusCode >= 400 {
-				respBody, _ := io.ReadAll(uploadResp.Body)
-				fmt.Fprintln(ui.HumanOutput())
-				return fmt.Errorf("upload failed (%d): %s", uploadResp.StatusCode, string(respBody))
+				return transferRefused(messageUploadRefused, uploadResp)
 			}
-
-			pw.Finish()
 
 			err = confirmStorageUpload(cmd.Context(), apiClient, presign, storageConfirmRequest{
 				Key:         presign.Key,
@@ -197,9 +193,10 @@ func newStorageUploadCmd() *cobra.Command {
 				ContentType: contentType,
 			})
 			if err != nil {
-				return fmt.Errorf("confirm upload: %w", err)
+				return uploadNotConfirmed(err)
 			}
 
+			pw.Finish()
 			ui.PrintSuccess(fmt.Sprintf("Uploaded %s (%s)", filename, formatSize(info.Size())))
 			return nil
 		},
@@ -241,28 +238,27 @@ func newStorageDownloadCmd() *cobra.Command {
 
 			req, err := http.NewRequestWithContext(cmd.Context(), http.MethodGet, file.URL, nil)
 			if err != nil {
-				return fmt.Errorf("create download request: %w", err)
+				return transferInterrupted(messageDownloadInterrupted, err)
 			}
 			dlResp, err := http.DefaultClient.Do(req)
 			if err != nil {
-				return fmt.Errorf("download file: %w", err)
+				return transferInterrupted(messageDownloadInterrupted, err)
 			}
 			defer dlResp.Body.Close()
 
 			if dlResp.StatusCode >= 400 {
-				return fmt.Errorf("download failed (%d)", dlResp.StatusCode)
+				return transferRefused(messageDownloadRefused, dlResp)
 			}
 
-			fmt.Fprintln(ui.HumanOutput())
 			if bucketName != "" {
 				file.Size = dlResp.ContentLength
 			}
 			pw := ui.NewProgressWriter(file.Size, "Downloading")
+			defer pw.Stop()
 			body := pw.WrapReader(dlResp.Body)
 
 			written, err := saveStorageDownload(dest, body, replace, os.Link)
 			if err != nil {
-				fmt.Fprintln(ui.HumanOutput())
 				return fmt.Errorf("write file: %w", err)
 			}
 
@@ -275,6 +271,55 @@ func newStorageDownloadCmd() *cobra.Command {
 	cmd.Flags().BoolVarP(&force, "force", "f", false, "Replace an existing file of the same name in the current directory")
 	addStorageBucketFlag(cmd, &bucketName)
 	return cmd
+}
+
+func cannotReadFile(name string, err error) error {
+	reason := err
+	var pathErr *os.PathError
+	if errors.As(err, &pathErr) {
+		reason = pathErr.Err
+	}
+	return &client.CLIError{
+		Message:    fmt.Sprintf(messageFileUnreadable, name, reason),
+		Suggestion: hintFileUnreadable,
+		Err:        err,
+	}
+}
+
+func transferRefused(message string, resp *http.Response) error {
+	var reply struct {
+		Code string `xml:"Code"`
+	}
+	if err := xml.NewDecoder(resp.Body).Decode(&reply); err != nil {
+		reply.Code = resp.Status
+	}
+	return &client.CLIError{
+		Message:    fmt.Sprintf(message, resp.StatusCode),
+		Suggestion: hintTransferFailed,
+		Err:        fmt.Errorf("storage answered %s", reply.Code),
+	}
+}
+
+func transferInterrupted(message string, err error) error {
+	reason := client.WithoutURL(err)
+	return &client.CLIError{
+		Message:    fmt.Sprintf(message, reason),
+		Suggestion: hintTransferFailed,
+		Err:        reason,
+	}
+}
+
+func uploadNotConfirmed(err error) error {
+	suggestion := hintUploadNotConfirmed
+	var cause *client.CLIError
+	if errors.As(err, &cause) && cause.Suggestion != "" {
+		suggestion = cause.Suggestion
+	}
+	return &client.CLIError{
+		Message:    fmt.Sprintf(messageUploadNotConfirmed, client.Reason(err)),
+		Suggestion: suggestion,
+		Err:        fmt.Errorf("confirm upload: %w", err),
+	}
 }
 
 func localDownloadName(remote string) (string, error) {

@@ -91,7 +91,7 @@ func TestNewRootCmd_HelpGroupsInDesignOrder(t *testing.T) {
 		last = at
 	}
 
-	operations := help[last:strings.Index(help, "\nFlags:")]
+	operations := help[last:strings.Index(help, "\nFlags")]
 	tail := []string{"version", "completion", "docs", "help"}
 	previous := -1
 	for _, name := range tail {
@@ -140,7 +140,7 @@ func TestCommandGroupsRejectUnknownSubcommands(t *testing.T) {
 			require.NoError(t, group.ValidateArgs(nil))
 			require.NoError(t, group.ValidateArgs([]string{"help"}))
 			help := captureStdout(t, func() { require.NoError(t, group.RunE(group, nil)) })
-			assert.Contains(t, help, "Available Commands:")
+			assert.Contains(t, help, "Available Commands")
 		})
 	}
 }

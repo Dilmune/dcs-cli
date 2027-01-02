@@ -68,9 +68,9 @@ func TestUISourceReadsVerifiedAPIShapesAndPaginates(t *testing.T) {
 					assert.Equal(t, workspace.Sites, item.Children[0].Request.Kind)
 					assert.Equal(t, "Choose a server", item.Title)
 					assert.Equal(t, uiSitePickerDescription+" Page 1 of 2.", item.Description)
-					assert.Empty(t, item.Children[0].Description)
+					assert.Equal(t, "test-provider · test-region", item.Children[0].Description)
 					assert.Empty(t, item.Children[0].Command, "the picker shows no server command reference")
-					assert.Equal(t, []workspace.Field{{Label: "Provider", Value: "test-provider"}, {Label: "Region", Value: "test-region"}, {Label: "IPv4", Value: "192.0.2.1"}}, item.Children[0].Fields)
+					assert.Equal(t, []workspace.Field{{Label: "IPv4", Value: "192.0.2.1"}}, item.Children[0].Fields)
 				} else {
 					assert.Equal(t, "Fixture size", fieldValue(item.Children[0].Fields, "Size"))
 					assert.Equal(t, "dcs servers info -- 'srv-1'", item.Children[0].Command, "the Servers area keeps its reference")
@@ -78,7 +78,7 @@ func TestUISourceReadsVerifiedAPIShapesAndPaginates(t *testing.T) {
 				}
 			case workspace.Sites:
 				require.Len(t, item.Children, 1)
-				assert.Equal(t, "node", fieldValue(item.Children[0].Fields, "Type"))
+				assert.Empty(t, fieldValue(item.Children[0].Fields, "Type"), "the description already says it")
 				assert.Equal(t, "active", fieldValue(item.Children[0].Fields, "SSL"))
 				assert.Equal(t, "active", item.Children[0].Status)
 				assert.Equal(t, "node", item.Children[0].Description, "the subtitle body no longer carries the status word")

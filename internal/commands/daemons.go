@@ -68,7 +68,7 @@ func newDaemonListCmd() *cobra.Command {
 
 			serverID, err := getServerID(serverFlag)
 			if err != nil {
-				return fmt.Errorf("getServerID: %w", err)
+				return fmt.Errorf("find server: %w", err)
 			}
 
 			resp, err := apiClient.Get(context.Background(), client.PathDaemons(serverID), nil)
@@ -136,7 +136,7 @@ func newDaemonCreateCmd() *cobra.Command {
 
 			serverID, err := getServerID(serverFlag)
 			if err != nil {
-				return fmt.Errorf("getServerID: %w", err)
+				return fmt.Errorf("find server: %w", err)
 			}
 
 			if name == "" {
@@ -216,16 +216,16 @@ func newDaemonDeleteCmd() *cobra.Command {
 
 			serverID, err := getServerID(serverFlag)
 			if err != nil {
-				return fmt.Errorf("getServerID: %w", err)
+				return fmt.Errorf("find server: %w", err)
 			}
 
 			daemon, err := resolveDaemon(serverID, args[0])
 			if err != nil {
-				return fmt.Errorf("resolveDaemon: %w", err)
+				return fmt.Errorf("find daemon: %w", err)
 			}
 
 			if !force {
-				confirmed, err := confirmForceable(fmt.Sprintf("Delete daemon %s?", ui.Bold.Render(daemon.Name)))
+				confirmed, err := confirmForceable(fmt.Sprintf("Delete daemon %s?", daemon.Name))
 				if err != nil {
 					return fmt.Errorf("confirm: %w", err)
 				}
@@ -242,7 +242,7 @@ func newDaemonDeleteCmd() *cobra.Command {
 				return nil
 			})
 			if err != nil {
-				return fmt.Errorf("Errorf: %w", err)
+				return fmt.Errorf("delete daemon: %w", err)
 			}
 
 			ui.PrintSuccess(fmt.Sprintf("Daemon %s deleted.", daemon.Name))
@@ -268,12 +268,12 @@ func newDaemonStartCmd() *cobra.Command {
 
 			serverID, err := getServerID(serverFlag)
 			if err != nil {
-				return fmt.Errorf("getServerID: %w", err)
+				return fmt.Errorf("find server: %w", err)
 			}
 
 			daemon, err := resolveDaemon(serverID, args[0])
 			if err != nil {
-				return fmt.Errorf("resolveDaemon: %w", err)
+				return fmt.Errorf("find daemon: %w", err)
 			}
 
 			err = ui.RunWithSpinner("Starting daemon...", func() error {
@@ -284,7 +284,7 @@ func newDaemonStartCmd() *cobra.Command {
 				return nil
 			})
 			if err != nil {
-				return fmt.Errorf("Errorf: %w", err)
+				return fmt.Errorf("start daemon: %w", err)
 			}
 
 			ui.PrintSuccess(fmt.Sprintf("Daemon %s started.", daemon.Name))
@@ -309,12 +309,12 @@ func newDaemonStopCmd() *cobra.Command {
 
 			serverID, err := getServerID(serverFlag)
 			if err != nil {
-				return fmt.Errorf("getServerID: %w", err)
+				return fmt.Errorf("find server: %w", err)
 			}
 
 			daemon, err := resolveDaemon(serverID, args[0])
 			if err != nil {
-				return fmt.Errorf("resolveDaemon: %w", err)
+				return fmt.Errorf("find daemon: %w", err)
 			}
 
 			err = ui.RunWithSpinner("Stopping daemon...", func() error {
@@ -325,7 +325,7 @@ func newDaemonStopCmd() *cobra.Command {
 				return nil
 			})
 			if err != nil {
-				return fmt.Errorf("Errorf: %w", err)
+				return fmt.Errorf("stop daemon: %w", err)
 			}
 
 			ui.PrintSuccess(fmt.Sprintf("Daemon %s stopped.", daemon.Name))
@@ -350,12 +350,12 @@ func newDaemonRestartCmd() *cobra.Command {
 
 			serverID, err := getServerID(serverFlag)
 			if err != nil {
-				return fmt.Errorf("getServerID: %w", err)
+				return fmt.Errorf("find server: %w", err)
 			}
 
 			daemon, err := resolveDaemon(serverID, args[0])
 			if err != nil {
-				return fmt.Errorf("resolveDaemon: %w", err)
+				return fmt.Errorf("find daemon: %w", err)
 			}
 
 			err = ui.RunWithSpinner("Restarting daemon...", func() error {
@@ -366,7 +366,7 @@ func newDaemonRestartCmd() *cobra.Command {
 				return nil
 			})
 			if err != nil {
-				return fmt.Errorf("Errorf: %w", err)
+				return fmt.Errorf("restart daemon: %w", err)
 			}
 
 			ui.PrintSuccess(fmt.Sprintf("Daemon %s restarted.", daemon.Name))
@@ -391,12 +391,12 @@ func newDaemonLogsCmd() *cobra.Command {
 
 			serverID, err := getServerID(serverFlag)
 			if err != nil {
-				return fmt.Errorf("getServerID: %w", err)
+				return fmt.Errorf("find server: %w", err)
 			}
 
 			daemon, err := resolveDaemon(serverID, args[0])
 			if err != nil {
-				return fmt.Errorf("resolveDaemon: %w", err)
+				return fmt.Errorf("find daemon: %w", err)
 			}
 
 			resp, err := apiClient.Get(context.Background(), client.PathDaemonLogs(serverID, daemon.ID), nil)

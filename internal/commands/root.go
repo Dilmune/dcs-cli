@@ -3,6 +3,7 @@ package commands
 import (
 	"fmt"
 	"os"
+	"sync"
 
 	"github.com/spf13/cobra"
 
@@ -34,6 +35,12 @@ var (
 )
 
 func NewRootCmd() *cobra.Command {
+	startUI := sync.OnceFunc(func() {
+		if quietMode {
+			ui.SetQuiet(true)
+		}
+		ui.Init(helpTheme(themeFlag), noColor)
+	})
 	cobra.EnableCommandSorting = false
 	root := &cobra.Command{
 		Use:   "dcs",
@@ -47,10 +54,7 @@ func NewRootCmd() *cobra.Command {
 			if err := validateTheme(themeFlag); err != nil {
 				return err
 			}
-			if quietMode {
-				ui.SetQuiet(true)
-			}
-			ui.Init(themeFlag, noColor)
+			startUI()
 			if os.Getenv("DCS_DEBUG") != "" {
 				debugMode = true
 			}
@@ -107,6 +111,8 @@ func NewRootCmd() *cobra.Command {
 	addToGroup(root, groupOperations, newCronCmd(), newDaemonsCmd(), newStatusCmd(), newOpenCmd(), newUICmd(), newVersionCmd(), newCompletionCmd(), newDocsCmd())
 	rejectUnknownSubcommands(root)
 	requireHelpTopic(root)
+	root.SetFlagErrorFunc(explainFlagError)
+	styleHelp(root, startUI)
 
 	return root
 }

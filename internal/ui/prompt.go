@@ -5,9 +5,15 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	"charm.land/huh/v2"
+	"charm.land/lipgloss/v2"
 )
 
-var ErrNonInteractive = errors.New("this operation requires interactive input")
+var ErrNonInteractive = errors.New("This command needs an answer, and there is no terminal to ask in.")
+
+const (
+	focusedAnswerMarker = "› "
+	blurredAnswerMarker = "  "
+)
 
 const nonInteractiveAdvice = "Run it in a terminal, or check --help for flags that supply the answer."
 
@@ -42,11 +48,27 @@ func promptTheme() huh.Theme {
 		s.Focused.Title = s.Focused.Title.Foreground(accent)
 		s.Focused.SelectedOption = s.Focused.SelectedOption.Foreground(accent)
 		s.Focused.SelectSelector = s.Focused.SelectSelector.Foreground(accent)
-		s.Focused.FocusedButton = s.Focused.FocusedButton.Background(accent)
+		s.Focused.FocusedButton = markAnswer(s.Focused.FocusedButton.Background(accent), focusedAnswerMarker)
+		s.Focused.BlurredButton = markAnswer(s.Focused.BlurredButton.UnsetForeground().UnsetBackground(), blurredAnswerMarker)
+		s.Focused.Option = s.Focused.Option.UnsetForeground()
+		s.Focused.UnselectedOption = s.Focused.UnselectedOption.UnsetForeground()
+		s.Focused.TextInput.Placeholder = s.Focused.TextInput.Placeholder.Foreground(Palette(mode).Muted)
 		s.Focused.TextInput.Cursor = s.Focused.TextInput.Cursor.Foreground(accent)
 
 		return s
 	})
+}
+
+func markAnswer(button lipgloss.Style, marker string) lipgloss.Style {
+	return button.Transform(func(answer string) string { return marker + answer })
+}
+
+func confirmField(message string, confirmed *bool) huh.Field {
+	return huh.NewConfirm().
+		Title(message).
+		Affirmative("Yes").
+		Negative("No").
+		Value(confirmed)
 }
 
 func runPrompt(field huh.Field) error {
@@ -62,11 +84,7 @@ func Confirm(message string) (bool, error) {
 		return false, nonInteractive()
 	}
 	var confirmed bool
-	err := runPrompt(huh.NewConfirm().
-		Title(message).
-		Affirmative("Yes").
-		Negative("No").
-		Value(&confirmed))
+	err := runPrompt(confirmField(message, &confirmed))
 	return confirmed, err
 }
 

@@ -1,5 +1,39 @@
 # DCS CLI changes
 
+## 3.13.0 (2027-01-02)
+
+### Changed
+
+- Yes and No prompts mark the selected answer with `›`, not only with color.
+- `dcs servers list` shows memory and CPU in full at 80 columns, such as
+  `2 GB/1 vCPU`. CSV, JSON and YAML keep the original value.
+- `dcs ui` shows status, provider and region on every row in a narrow window,
+  and each of them only once on the detail screen.
+- The `dcs ui` footer lists only the keys that work on that screen.
+- All six areas on the `dcs ui` overview have a description at 80 columns.
+- Gray text is easier to read on a dark background.
+- The cube on the `dcs ui` welcome screen is redrawn. It looks the same on dark and
+  light backgrounds, and no longer breaks into stripes in macOS Terminal.
+- Help has bold headings and gray descriptions.
+- `dcs logs --follow` lines up its messages and no longer prints internal channel
+  names.
+- `--debug` also prints the cause of an error.
+- Spinners and progress bars wait 150 ms before they appear. Progress bars do
+  not write to a pipe or with `--quiet`.
+
+### Fixed
+
+- `dcs logs` and `dcs servers events` show the time and type of each event. Both
+  were blank before.
+- Errors no longer show names from the code, and say what to do next.
+- An upload shows as finished only after the server confirms it.
+- If the reply to a change cannot be read, the error says that it may have worked
+  and to check first.
+- A failed upload or download no longer prints the signed storage link.
+- A failed deployment points to its own build logs.
+- Answers and menu options that are not selected are readable on dark and light
+  backgrounds.
+
 ## 3.12.0 (2027-01-01)
 
 ### Fixed

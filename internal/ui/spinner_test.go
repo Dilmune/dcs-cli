@@ -20,6 +20,8 @@ func TestSpinnerDrawsTheAccentTokenOfTheResolvedMode(t *testing.T) {
 				withStyles(t, mode, plainOutput)
 				m := newSpinnerModel("Creating server")
 				assert.Equal(t, Accent.Render("⣾ "), m.spinner.View())
+				assert.Empty(t, m.View().Content, "a fast read never flashes")
+				m = shownSpinner(t, m)
 				assert.Equal(t, "  "+Accent.Render("⣾ ")+" "+Muted.Render("Creating server"), m.View().Content)
 				if plainOutput {
 					assert.NotContains(t, m.View().Content, "\x1b")
@@ -35,8 +37,39 @@ func TestSpinnerKeepsTheDesignFrameInterval(t *testing.T) {
 	assert.Equal(t, spinner.Dot.Frames, m.spinner.Spinner.Frames)
 }
 
+func shownSpinner(t *testing.T, m spinnerModel) spinnerModel {
+	t.Helper()
+	next, _ := m.Update(spinnerShowMsg{})
+	shown, ok := next.(spinnerModel)
+	require.True(t, ok)
+	return shown
+}
+
+func TestSpinnerWaitsForTheLoadingDelay(t *testing.T) {
+	started := time.Now()
+	assert.Equal(t, spinnerShowMsg{}, newSpinnerModel("Creating server").Init()())
+	assert.GreaterOrEqual(t, time.Since(started), 150*time.Millisecond)
+}
+
+func TestRunWithSpinnerIsSilentInQuietMode(t *testing.T) {
+	SetQuiet(true)
+	t.Cleanup(func() { SetQuiet(false) })
+	ran := false
+	stderr := os.Stderr
+	t.Cleanup(func() { os.Stderr = stderr })
+	errFile, err := os.CreateTemp(t.TempDir(), "stderr")
+	require.NoError(t, err)
+	t.Cleanup(func() { assert.NoError(t, errFile.Close()) })
+	os.Stderr = errFile
+	require.NoError(t, RunWithSpinner("Creating server", func() error { ran = true; return nil }))
+	assert.True(t, ran)
+	printed, err := os.ReadFile(errFile.Name())
+	require.NoError(t, err)
+	assert.Empty(t, string(printed))
+}
+
 func TestSpinnerDrawsNothingOnceItIsDone(t *testing.T) {
-	m := newSpinnerModel("Creating server")
+	m := shownSpinner(t, newSpinnerModel("Creating server"))
 	m.done = true
 	assert.Empty(t, m.View().Content)
 }
@@ -112,7 +145,7 @@ func TestSpinnerStaysOffStdoutInJSONMode(t *testing.T) {
 
 	program := newSpinnerProgram("Working...", tea.WithInput(nil), tea.WithWindowSize(80, 24))
 	go func() {
-		time.Sleep(200 * time.Millisecond)
+		time.Sleep(loadingDelay + 200*time.Millisecond)
 		program.Send(spinnerDoneMsg{})
 	}()
 	_, err = program.Run()

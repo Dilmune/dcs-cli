@@ -208,7 +208,7 @@ func newKeysRmCmd() *cobra.Command {
 			}
 
 			if !force {
-				confirmed, err := confirmForceable(fmt.Sprintf("Remove SSH key %s?", ui.Bold.Render(keyName)))
+				confirmed, err := confirmForceable(fmt.Sprintf("Remove SSH key %s?", keyName))
 				if err != nil {
 					return fmt.Errorf("confirm: %w", err)
 				}
@@ -225,7 +225,7 @@ func newKeysRmCmd() *cobra.Command {
 				return nil
 			})
 			if err != nil {
-				return fmt.Errorf("Errorf: %w", err)
+				return fmt.Errorf("remove SSH key: %w", err)
 			}
 
 			ui.PrintSuccess(fmt.Sprintf("SSH key %s removed.", keyName))

@@ -137,7 +137,7 @@ func newDBListCmd() *cobra.Command {
 
 			serverID, err := getServerID(serverFlag)
 			if err != nil {
-				return fmt.Errorf("getServerID: %w", err)
+				return fmt.Errorf("find server: %w", err)
 			}
 
 			resp, err := apiClient.Get(context.Background(), client.PathDatabases(serverID), nil)
@@ -201,7 +201,7 @@ func newDBCreateCmd() *cobra.Command {
 
 			serverID, err := getServerID(serverFlag)
 			if err != nil {
-				return fmt.Errorf("getServerID: %w", err)
+				return fmt.Errorf("find server: %w", err)
 			}
 
 			if name == "" {
@@ -219,7 +219,7 @@ func newDBCreateCmd() *cobra.Command {
 				}
 				dbType, err = ui.SelectOption("Database type", typeOpts)
 				if err != nil {
-					return fmt.Errorf("SelectOption: %w", err)
+					return fmt.Errorf("choose option: %w", err)
 				}
 			}
 
@@ -285,12 +285,12 @@ func newDBDeleteCmd() *cobra.Command {
 
 			serverID, err := getServerID(serverFlag)
 			if err != nil {
-				return fmt.Errorf("getServerID: %w", err)
+				return fmt.Errorf("find server: %w", err)
 			}
 
 			db, err := resolveDB(serverID, args[0])
 			if err != nil {
-				return fmt.Errorf("resolveDB: %w", err)
+				return fmt.Errorf("find database: %w", err)
 			}
 
 			if jsonOutput {
@@ -298,7 +298,7 @@ func newDBDeleteCmd() *cobra.Command {
 			}
 
 			if !force {
-				confirmed, err := confirmForceable(fmt.Sprintf("Delete database %s? This cannot be undone.", ui.Bold.Render(db.Name)))
+				confirmed, err := confirmForceable(fmt.Sprintf("Delete database %s? This cannot be undone.", db.Name))
 				if err != nil {
 					return fmt.Errorf("confirm: %w", err)
 				}
@@ -315,7 +315,7 @@ func newDBDeleteCmd() *cobra.Command {
 				return nil
 			})
 			if err != nil {
-				return fmt.Errorf("Errorf: %w", err)
+				return fmt.Errorf("delete database: %w", err)
 			}
 
 			ui.PrintSuccess(fmt.Sprintf("Database %s deleted.", db.Name))
@@ -340,12 +340,12 @@ func newDBUsersCmd() *cobra.Command {
 
 			serverID, err := getServerID(serverFlag)
 			if err != nil {
-				return fmt.Errorf("getServerID: %w", err)
+				return fmt.Errorf("find server: %w", err)
 			}
 
 			db, err := resolveDB(serverID, args[0])
 			if err != nil {
-				return fmt.Errorf("resolveDB: %w", err)
+				return fmt.Errorf("find database: %w", err)
 			}
 
 			resp, err := apiClient.Get(context.Background(), client.PathDatabaseUsers(serverID, db.ID), nil)
@@ -396,12 +396,12 @@ func newDBSchemaCmd() *cobra.Command {
 
 			serverID, err := getServerID(serverFlag)
 			if err != nil {
-				return fmt.Errorf("getServerID: %w", err)
+				return fmt.Errorf("find server: %w", err)
 			}
 
 			db, err := resolveDB(serverID, args[0])
 			if err != nil {
-				return fmt.Errorf("resolveDB: %w", err)
+				return fmt.Errorf("find database: %w", err)
 			}
 
 			resp, err := apiClient.Get(context.Background(), client.PathDatabaseSchema(serverID, db.ID), nil)
@@ -442,12 +442,12 @@ func newDBBackupCmd() *cobra.Command {
 
 			serverID, err := getServerID(serverFlag)
 			if err != nil {
-				return fmt.Errorf("getServerID: %w", err)
+				return fmt.Errorf("find server: %w", err)
 			}
 
 			db, err := resolveDB(serverID, args[0])
 			if err != nil {
-				return fmt.Errorf("resolveDB: %w", err)
+				return fmt.Errorf("find database: %w", err)
 			}
 
 			var backup DBBackup
@@ -497,12 +497,12 @@ func newDBBackupsCmd() *cobra.Command {
 
 			serverID, err := getServerID(serverFlag)
 			if err != nil {
-				return fmt.Errorf("getServerID: %w", err)
+				return fmt.Errorf("find server: %w", err)
 			}
 
 			db, err := resolveDB(serverID, args[0])
 			if err != nil {
-				return fmt.Errorf("resolveDB: %w", err)
+				return fmt.Errorf("find database: %w", err)
 			}
 
 			resp, err := apiClient.Get(context.Background(), client.PathDatabaseBackups(serverID, db.ID), nil)
@@ -564,12 +564,12 @@ func newDBRestoreCmd() *cobra.Command {
 
 			serverID, err := getServerID(serverFlag)
 			if err != nil {
-				return fmt.Errorf("getServerID: %w", err)
+				return fmt.Errorf("find server: %w", err)
 			}
 
 			db, err := resolveDB(serverID, args[0])
 			if err != nil {
-				return fmt.Errorf("resolveDB: %w", err)
+				return fmt.Errorf("find database: %w", err)
 			}
 
 			backup, err := resolveBackup(serverID, db, args[1])
@@ -578,7 +578,7 @@ func newDBRestoreCmd() *cobra.Command {
 			}
 
 			if !force {
-				confirmed, err := confirmForceable(fmt.Sprintf("Restore %s from backup %s? Current data will be overwritten.", ui.Bold.Render(db.Name), shortID(backup.ID)))
+				confirmed, err := confirmForceable(fmt.Sprintf("Restore %s from backup %s? Current data will be overwritten.", db.Name, shortID(backup.ID)))
 				if err != nil {
 					return fmt.Errorf("confirm: %w", err)
 				}
@@ -590,12 +590,12 @@ func newDBRestoreCmd() *cobra.Command {
 			err = ui.RunWithSpinner("Restoring "+db.Name+"...", func() error {
 				_, err := apiClient.Post(context.Background(), client.PathDatabaseBackupRestore(serverID, db.ID, backup.ID), nil)
 				if err != nil {
-					return fmt.Errorf("restore: %w", err)
+					return fmt.Errorf("restore database: %w", err)
 				}
 				return nil
 			})
 			if err != nil {
-				return fmt.Errorf("Errorf: %w", err)
+				return fmt.Errorf("restore database: %w", err)
 			}
 
 			ui.PrintSuccess(fmt.Sprintf("Restore started for %s", ui.Bold.Render(db.Name)))
@@ -624,12 +624,12 @@ func newDBQueryCmd() *cobra.Command {
 
 			serverID, err := getServerID(serverFlag)
 			if err != nil {
-				return fmt.Errorf("getServerID: %w", err)
+				return fmt.Errorf("find server: %w", err)
 			}
 
 			db, err := resolveDB(serverID, args[0])
 			if err != nil {
-				return fmt.Errorf("resolveDB: %w", err)
+				return fmt.Errorf("find database: %w", err)
 			}
 
 			if sql == "" {
@@ -643,7 +643,7 @@ func newDBQueryCmd() *cobra.Command {
 				"sql": sql,
 			})
 			if err != nil {
-				return fmt.Errorf("Post: %w", err)
+				return fmt.Errorf("run query: %w", err)
 			}
 
 			if jsonOutput {

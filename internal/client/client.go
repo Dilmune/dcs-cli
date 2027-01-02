@@ -13,7 +13,7 @@ import (
 	"time"
 )
 
-var Version = "3.12.0"
+var Version = "3.13.0"
 
 const (
 	bearerPrefix    = "Bearer "
@@ -149,11 +149,7 @@ func (c *Client) execute(ctx context.Context, method, rawURL string, bodyData []
 		if errors.Is(err, ErrInsecureRedirect) {
 			return nil, false, fmt.Errorf("send API request: %w", ErrInsecureRedirect)
 		}
-		return nil, true, &CLIError{
-			Message:    fmt.Sprintf("Request failed: %v", err),
-			Suggestion: "Check your internet connection or API status at status.dilmune.com",
-			Err:        fmt.Errorf("%w: %w", ErrUnreachable, err),
-		}
+		return nil, true, unreachable(err)
 	}
 	defer resp.Body.Close()
 
@@ -205,8 +201,9 @@ func (c *Client) execute(ctx context.Context, method, rawURL string, bodyData []
 
 	var apiResp APIResponse
 	if err := json.Unmarshal(respBody, &apiResp); err != nil {
-		return nil, false, fmt.Errorf("parse response: %w", err)
+		return nil, false, unreadableReplyTo(isChange(method), fmt.Errorf("parse response: %w", err))
 	}
+	apiResp.fromChange = isChange(method)
 	return &apiResp, false, nil
 }
 
@@ -230,10 +227,14 @@ func (c *Client) Delete(ctx context.Context, path string) (*APIResponse, error) 
 	return c.do(ctx, http.MethodDelete, path, nil, nil)
 }
 
+func isChange(method string) bool {
+	return method != http.MethodGet
+}
+
 func Decode[T any](resp *APIResponse) (T, error) {
 	var result T
 	if err := json.Unmarshal(resp.Data, &result); err != nil {
-		return result, fmt.Errorf("decode response data: %w", err)
+		return result, unreadableReplyTo(resp.fromChange, fmt.Errorf("decode response data: %w", err))
 	}
 	return result, nil
 }

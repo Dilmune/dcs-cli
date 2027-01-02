@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net/http"
 	"strconv"
+	"strings"
 	"sync/atomic"
 	"testing"
 
@@ -209,7 +210,7 @@ func TestServerFlagRefusesABlankValue(t *testing.T) {
 					captureStdout(t, func() { err = root.Execute() })
 				})
 				require.ErrorIs(t, err, errLookupInputRequired)
-				assert.Equal(t, fmt.Sprintf(`invalid argument %q for "--server" flag: server name or ID must not be empty`, value), err.Error())
+				assert.True(t, strings.HasPrefix(err.Error(), fmt.Sprintf("Invalid argument %q for \"--server\" flag: server name or ID must not be empty\n\n  Run 'dcs ", value)), err.Error())
 				assert.Zero(t, requests.Load(), "a blank --server must not fall back to the linked or default server")
 			})
 		}

@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"image/color"
 	"io"
+	"math"
 	"os"
 	"strings"
 	"testing"
@@ -24,15 +25,6 @@ func TestStatusConstants(t *testing.T) {
 	assert.Equal(t, "failed", StatusFailed)
 	assert.Equal(t, "provisioning", StatusProvisioning)
 	assert.Equal(t, "deploying", StatusDeploying)
-}
-
-func TestEventConstants(t *testing.T) {
-	assert.Equal(t, "error", EventError)
-	assert.Equal(t, "success", EventSuccess)
-	assert.Equal(t, "completed", EventCompleted)
-	assert.Equal(t, "progress", EventProgress)
-	assert.Equal(t, "deploy", EventDeploy)
-	assert.Equal(t, "status_changed", EventStatusChanged)
 }
 
 func TestBillingConstants(t *testing.T) {
@@ -166,7 +158,7 @@ func TestPalette_MatchesDesignTable(t *testing.T) {
 	tests := map[Mode][6]rgb{
 		ModeLight: {{161, 42, 7}, {95, 99, 106}, {225, 221, 216}, {5, 137, 62}, {171, 116, 0}, {204, 40, 39}},
 		ModeDim:   {{153, 15, 5}, {90, 80, 75}, {212, 201, 185}, {5, 137, 62}, {171, 116, 0}, {204, 40, 39}},
-		ModeDark:  {{240, 116, 86}, {125, 128, 134}, {54, 56, 60}, {85, 201, 117}, {234, 181, 50}, {247, 93, 89}},
+		ModeDark:  {{240, 116, 86}, {147, 149, 153}, {54, 56, 60}, {85, 201, 117}, {234, 181, 50}, {247, 93, 89}},
 	}
 	for mode, want := range tests {
 		p := Palette(mode)
@@ -282,4 +274,31 @@ func captureStdout(t *testing.T, print func()) string {
 	os.Stdout = prev
 	require.NoError(t, w.Close())
 	return <-captured
+}
+
+func contrast(a, b color.Color) float64 {
+	luminance := func(c color.Color) float64 {
+		r, g, b, _ := c.RGBA()
+		linear := func(v uint32) float64 {
+			s := float64(v) / 0xffff
+			if s <= .04045 {
+				return s / 12.92
+			}
+			return math.Pow((s+.055)/1.055, 2.4)
+		}
+		return .2126*linear(r) + .7152*linear(g) + .0722*linear(b)
+	}
+	high, low := max(luminance(a), luminance(b)), min(luminance(a), luminance(b))
+	return (high + .05) / (low + .05)
+}
+
+func TestMutedTextIsReadableOnTheScreenshotBackgrounds(t *testing.T) {
+	backgrounds := map[Mode]color.Color{
+		ModeDark:  color.RGBA{R: 40, G: 44, B: 52, A: 255},
+		ModeLight: color.RGBA{R: 239, G: 241, B: 245, A: 255},
+		ModeDim:   color.RGBA{R: 251, G: 241, B: 199, A: 255},
+	}
+	for mode, background := range backgrounds {
+		assert.GreaterOrEqual(t, contrast(Palette(mode).Muted, background), 4.5, string(mode))
+	}
 }

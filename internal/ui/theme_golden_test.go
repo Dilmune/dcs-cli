@@ -73,21 +73,21 @@ var goldenDim = map[string]string{
 var goldenDark = map[string]string{
 	"title":               "\x1b[1mServers\x1b[m",
 	"bold":                "\x1b[1mCOMMANDS\x1b[m",
-	"muted":               "\x1b[38;2;125;128;134mregion\x1b[m",
+	"muted":               "\x1b[38;2;147;149;153mregion\x1b[m",
 	"accent":              "\x1b[38;2;240;116;86m$\x1b[m",
 	"divider":             "\x1b[38;2;54;56;60m────\x1b[m",
 	"success":             "\x1b[38;2;85;201;117mhealthy\x1b[m",
 	"warning":             "\x1b[38;2;234;181;50m!\x1b[m",
 	"danger":              "\x1b[38;2;247;93;89m✗\x1b[m",
-	"info":                "\x1b[38;2;125;128;134mi\x1b[m",
+	"info":                "\x1b[38;2;147;149;153mi\x1b[m",
 	"status active":       "\x1b[38;2;85;201;117m● active\x1b[m",
 	"status provisioning": "\x1b[38;2;234;181;50m◐ provisioning\x1b[m",
-	"status off":          "\x1b[38;2;125;128;134m○ off\x1b[m",
+	"status off":          "\x1b[38;2;147;149;153m○ off\x1b[m",
 	"status failed":       "\x1b[38;2;247;93;89m✕ failed\x1b[m",
-	"status deleted":      "\x1b[38;2;125;128;134m· deleted\x1b[m",
-	"key value":           "  \x1b[38;2;125;128;134m        Name\x1b[m  web-1",
-	"key value bare":      "\x1b[38;2;125;128;134m      Region\x1b[m  hel1",
-	"key value status":    "\x1b[38;2;125;128;134m      Status\x1b[m  \x1b[38;2;85;201;117m● active\x1b[m",
+	"status deleted":      "\x1b[38;2;147;149;153m· deleted\x1b[m",
+	"key value":           "  \x1b[38;2;147;149;153m        Name\x1b[m  web-1",
+	"key value bare":      "\x1b[38;2;147;149;153m      Region\x1b[m  hel1",
+	"key value status":    "\x1b[38;2;147;149;153m      Status\x1b[m  \x1b[38;2;85;201;117m● active\x1b[m",
 }
 
 var goldenPlain = map[string]string{

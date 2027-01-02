@@ -2,7 +2,6 @@ package workspace
 
 import (
 	"context"
-	"crypto/sha256"
 	"errors"
 	"fmt"
 	"io"
@@ -269,7 +268,7 @@ func TestWorkspaceLoadingIndicatorWaitsForSlowReadsOnly(t *testing.T) {
 	slowModel := slow.(model)
 	assert.True(t, slowModel.loading, "a read still pending when the tick fires shows the indicator")
 	assert.Contains(t, slowModel.render(), "Loading...")
-	assert.Contains(t, slowModel.footer(), "esc cancel request")
+	assert.Contains(t, slowModel.footer(94, false), "esc cancel request")
 	slow, _ = slowModel.Update(loaded)
 	slowModel = slow.(model)
 	assert.False(t, slowModel.loading)
@@ -376,7 +375,7 @@ func TestWorkspaceLayoutBoundsAndWelcomeControls(t *testing.T) {
 						assert.Contains(t, view, "Ctrl+C")
 						return
 					}
-					assert.LessOrEqual(t, ansi.StringWidth(m.footer()), size[0]-6, "the keyboard footer must fit without truncation")
+					assert.LessOrEqual(t, ansi.StringWidth(m.footer(size[0]-6, true)), size[0]-6, "the keyboard footer must fit without truncation")
 					if m.welcome {
 						assert.Contains(t, view, "Operations")
 						assert.Contains(t, view, "q quit")
@@ -413,35 +412,94 @@ func TestWorkspaceHelpAndLongDetailsScroll(t *testing.T) {
 	assert.Zero(t, m.scroll)
 }
 
-func TestWorkspaceLogoPixelGeometry(t *testing.T) {
-	rows := logoRows(logoWidth)
-	require.Len(t, rows, logoHeight)
-	assert.Equal(t, 32, logoWidth)
-	assert.Equal(t, 17, logoHeight)
-	var pixels strings.Builder
-	accents := 0
-	for _, row := range rows {
-		for _, half := range []string{row.upper, row.lower} {
-			require.Len(t, half, logoWidth)
-			pixels.WriteString(half)
-			for _, pixel := range half {
-				assert.Contains(t, " cas", string(pixel))
-				if pixel == 'a' {
-					accents++
+const largestLogoWidth = 20
+
+func TestWorkspaceLogoArtFitsTheCells(t *testing.T) {
+	for _, size := range logoSizes() {
+		t.Run(fmt.Sprintf("%dx%d", size.width, size.height), func(t *testing.T) {
+			pixels := logoPixels(size.width)
+			require.Len(t, pixels, size.height*pixelsPerRow)
+			for _, row := range pixels {
+				require.Len(t, row, size.width*pixelsPerCol)
+				assert.Empty(t, strings.Trim(row, " csato"), "only the brand inks")
+			}
+			for y, row := range logoCells(size.width) {
+				for x, cell := range row {
+					inks := map[byte]bool{}
+					for _, pixel := range cell {
+						inks[pixel] = true
+					}
+					assert.LessOrEqual(t, len(inks), 2, "a cell holds two colours, row %d column %d", y, x)
+				}
+			}
+			for _, pixel := range "csato" {
+				assert.Contains(t, strings.Join(pixels, ""), string(pixel), "each size keeps every part of the cube")
+			}
+		})
+	}
+}
+
+func TestWorkspaceLogoOutlineIsUnbroken(t *testing.T) {
+	for _, size := range logoSizes() {
+		pixels := logoPixels(size.width)
+		at := func(x, y int) byte {
+			if y < 0 || y >= len(pixels) || x < 0 || x >= len(pixels[y]) {
+				return blankPixel
+			}
+			return pixels[y][x]
+		}
+		for y := range pixels {
+			for x := range pixels[y] {
+				if at(x, y) == blankPixel || at(x, y) == outlinePixel {
+					continue
+				}
+				for _, beside := range []byte{at(x-1, y), at(x+1, y), at(x, y-1), at(x, y+1)} {
+					assert.NotEqual(t, byte(blankPixel), beside, "%d wide: the page touches the cube at %d,%d", size.width, x, y)
 				}
 			}
 		}
 	}
-	assert.Positive(t, accents)
-	assert.Equal(t, "7db17bf6de599e3d0125c0391c16d94e8aac4e890eaed4d32257936e1cfa21b2",
-		fmt.Sprintf("%x", sha256.Sum256([]byte(pixels.String()))), "keep the approved artwork, not an approximation")
-	require.Len(t, asciiLogoRows(logoWidth), logoHeight)
-	for _, row := range asciiLogoRows(logoWidth) {
-		assert.Equal(t, logoWidth, len(row), "plain logo must reserve the same header space")
-	}
-	assert.Equal(t, "6f365721b20614243890928feb92c09805434f2aaf78f278a133d65dc706f696",
-		fmt.Sprintf("%x", sha256.Sum256([]byte(strings.Join(asciiLogoRows(logoWidth), "\n")))))
 }
+
+func TestLogoCellsPutTheUpperColourInTheBackground(t *testing.T) {
+	for _, tc := range []struct {
+		cell   logoCell
+		glyph  string
+		ink    byte
+		ground byte
+	}{
+		{logoCell{'c', 'c', 'c', 'c'}, " ", 'c', 'c'},
+		{logoCell{' ', ' ', ' ', ' '}, " ", ' ', ' '},
+		{logoCell{'c', 'c', 's', 's'}, "▄", 's', 'c'},
+		{logoCell{'c', 's', 's', 's'}, "▟", 's', 'c'},
+		{logoCell{'o', 'o', ' ', ' '}, "▀", 'o', ' '},
+		{logoCell{' ', ' ', 'o', 'o'}, "▄", 'o', ' '},
+	} {
+		glyph, ink := tc.cell.shape()
+		assert.Equal(t, tc.glyph, glyph, "%q", tc.cell)
+		assert.Equal(t, tc.ink, ink, "%q", tc.cell)
+		assert.Equal(t, tc.ground, tc.cell.ground(), "%q", tc.cell)
+	}
+}
+
+func TestWorkspacePlainLogo(t *testing.T) {
+	assert.Equal(t, []string{
+		"       __       ",
+		"   __#@@@@#__   ",
+		" ####@@@@@@#### ",
+		" ::####@@####:: ",
+		" __''::##::''__ ",
+		" @:'@__''__@ #@ ",
+		" @@ @@@@@@@@ @@ ",
+		"    '::@## '    ",
+		"       ''       ",
+	}, asciiLogoRows(16))
+}
+
+var (
+	logoTrueColorInks = []string{"2;254;240;211", "2;218;199;178", "2;203;74;42", "2;242;100;58", "2;56;46;38"}
+	logoANSI256Inks   = []string{"5;230", "5;223", "5;166", "5;202", "5;236"}
+)
 
 func TestWorkspaceLogoColorProfilesAndLayout(t *testing.T) {
 	for _, theme := range []ui.Mode{ui.ModeLight, ui.ModeDim, ui.ModeDark} {
@@ -450,7 +508,7 @@ func TestWorkspaceLogoColorProfilesAndLayout(t *testing.T) {
 				m := testModel()
 				m.styles = workspaceStyles(ui.NewPainter(profile), theme)
 				m.welcome = true
-				logo := strings.Join(m.renderLogo(logoWidth), "\n")
+				logo := strings.Join(m.renderLogo(largestLogoWidth), "\n")
 				if profile == colorprofile.NoTTY {
 					assert.NotContains(t, logo, "\x1b")
 					for _, glyph := range logo {
@@ -459,25 +517,16 @@ func TestWorkspaceLogoColorProfilesAndLayout(t *testing.T) {
 				} else {
 					assert.Contains(t, logo, "\x1b[")
 					assert.NotContains(t, logo, "█", "solid cells must use background fills to avoid font gaps")
-					require.Len(t, m.renderLogo(logoWidth), logoHeight)
-					for _, line := range m.renderLogo(logoWidth) {
-						assert.Equal(t, logoWidth, ansi.StringWidth(line))
+				}
+				switch profile {
+				case colorprofile.TrueColor:
+					for _, ink := range logoTrueColorInks {
+						assert.Contains(t, logo, ink, "every theme draws the brand colours")
 					}
-				}
-				if profile == colorprofile.TrueColor {
-					assert.Contains(t, logo, "\x1b[38;2;", "must emit RGB, not just bold styling")
-					assert.Contains(t, logo, "48;2;255;255;215", "cream must match the approved palette")
-					assert.Contains(t, logo, "48;2;255;215;175", "shade must match the approved palette")
-					assert.Contains(t, logo, "48;2;215;135;95", "terracotta must match the approved palette")
-				}
-				if profile == colorprofile.ANSI256 {
-					assert.Contains(t, logo, "\x1b[38;5;", "must emit palette colors")
-					assert.Contains(t, logo, "48;5;230", "cream must not quantize to gray")
-					assert.Contains(t, logo, "48;5;223", "shade must not quantize to gray")
-					assert.Contains(t, logo, "48;5;173", "terracotta must match the approved palette")
-				}
-				if profile != colorprofile.NoTTY {
-					assert.NotEqual(t, m.styles.logoAccent.GetForeground(), m.styles.logoFace.GetForeground())
+				case colorprofile.ANSI256:
+					for _, ink := range logoANSI256Inks {
+						assert.Contains(t, logo, ink, "no ink may quantize to gray")
+					}
 				}
 				for _, size := range logoSizes() {
 					lines := m.renderLogo(size.width)
@@ -522,8 +571,8 @@ func TestWorkspaceWelcomeReflowsWithoutLosingMenuOrSelection(t *testing.T) {
 		headerAbove   bool
 	}{{80, 24, 16, false}, {79, 24, 16, false}, {80, 20, 16, false}, {48, 20, 16, true},
 		{60, 24, 16, true}, {64, 24, 16, false}, {80, 21, 16, false}, {86, 51, 16, false},
-		{90, 28, 16, false}, {100, 30, 18, false}, {110, 32, 20, false}, {48, 20, 16, true},
-		{110, 20, 16, false}, {110, 26, 18, false}, {110, 28, 20, false}, {240, 80, 20, false}} {
+		{90, 28, 16, false}, {100, 30, 16, false}, {110, 32, 20, false}, {48, 20, 16, true},
+		{110, 20, 16, false}, {110, 26, 16, false}, {110, 28, 20, false}, {240, 80, 20, false}} {
 		t.Run(fmt.Sprintf("%dx%d", size.width, size.height), func(t *testing.T) {
 			next, command := m.Update(tea.WindowSizeMsg{Width: size.width, Height: size.height})
 			m = next.(model)
@@ -565,7 +614,7 @@ func TestWorkspaceWelcomeYieldsToFocusedViewsAndNotices(t *testing.T) {
 	assert.Contains(t, view, m.notice)
 	assert.Contains(t, view, "Operations")
 	assert.Contains(t, view, "@@@@", "a notice should select a smaller mark, not remove it")
-	assert.Equal(t, 18, m.responsiveWelcome(m.width-6, m.height-5).logo.width)
+	assert.Equal(t, 16, m.responsiveWelcome(m.width-6, m.height-5).logo.width)
 	m.height = 30
 	assert.Contains(t, m.render(), "@@@@")
 	assert.Contains(t, m.render(), m.notice)
@@ -594,47 +643,20 @@ func TestWorkspaceLogoHonorsNoColor(t *testing.T) {
 	m := testModel()
 	m.styles = newStyles(io.Discard, ui.ModeDark, true)
 	assert.True(t, m.styles.asciiLogo)
-	assert.NotContains(t, strings.Join(m.renderLogo(logoWidth), "\n"), "\x1b")
-}
-
-func TestWorkspaceResponsiveLogoGeometry(t *testing.T) {
-	hashes := map[int]string{
-		16: "34e8a22338012092a411571de780a37db64efbc9c127c5bf0b852f6b7a0fd0ef",
-		18: "784dbd3ae43aa9f82dbab71535bcf0a0ccfa900e54ca10fe20e6817f979cb035",
-		20: "55fdb75cadc65528431b25402ac61567830e964b76e33fab4f06b62804446916",
-		24: "5f8dfd88f47fdbc14b4d4d4e38d540bb33c7587782b93d512d1dca4dba753f96",
-		28: "c292fa2bb25aeffec13d0023bb4ae91cd5ec172d05e9111b206d94cbdc9cfd2a",
-		32: "7db17bf6de599e3d0125c0391c16d94e8aac4e890eaed4d32257936e1cfa21b2",
-		36: "ab17e2a1fadee7cbcfc0eec5c0b97e2b5bcdd3de5b36b403d26759bb9282e70e",
-		40: "2abe02a27addfc08e4b059387057c410a9350c2cfbfeba81128150ee45b3e746",
-		44: "1765035cade09a2a34d3b4a7bb1d869267dedb6550714c619912730fea3496e6",
-		48: "6d89c53d784c11aef37254095f0e4f1a26008d92acefb255fac9781d66ed62eb",
-	}
-	require.Len(t, logoSizes(), len(hashes))
-	for _, size := range logoSizes() {
-		t.Run(fmt.Sprintf("%dx%d", size.width, size.height), func(t *testing.T) {
-			rows := logoRows(size.width)
-			require.Len(t, rows, size.height)
-			var pixels strings.Builder
-			for _, row := range rows {
-				for _, half := range []string{row.upper, row.lower} {
-					require.Len(t, half, size.width)
-					pixels.WriteString(half)
-					for _, pixel := range half {
-						assert.Contains(t, " cas", string(pixel))
-					}
-				}
-			}
-			assert.Equal(t, hashes[size.width], fmt.Sprintf("%x", sha256.Sum256([]byte(pixels.String()))))
-			for _, pixel := range "cas" {
-				assert.Contains(t, pixels.String(), string(pixel), "each size retains every part of the palette")
-			}
-		})
-	}
+	assert.NotContains(t, strings.Join(m.renderLogo(largestLogoWidth), "\n"), "\x1b")
 }
 
 func TestWorkspaceLogoGrowthAndMenuBounds(t *testing.T) {
+	for _, mode := range []ui.Mode{ui.ModeDark, ui.ModeLight, ui.ModeDim} {
+		t.Run(string(mode), func(t *testing.T) { checkLogoGrowthAndMenuBounds(t, mode) })
+	}
+}
+
+func checkLogoGrowthAndMenuBounds(t *testing.T, mode ui.Mode) {
+	t.Helper()
 	m := testModel()
+	m.styles = workspaceStyles(ui.NewPainter(colorprofile.TrueColor), mode)
+	largest := logoSizes()[0]
 	m.welcome = true
 	for _, notice := range []string{"", "Local preference could not be saved"} {
 		m.notice = notice
@@ -648,8 +670,8 @@ func TestWorkspaceLogoGrowthAndMenuBounds(t *testing.T) {
 				}
 				layout := m.responsiveWelcome(width-6, capacity)
 				require.True(t, layout.hasLogo(), "logo must remain visible at %dx%d", width, height)
-				assert.LessOrEqual(t, layout.logo.width, 20, "larger terminals must give space to commands, not branding")
-				assert.LessOrEqual(t, layout.logo.height, 11)
+				assert.LessOrEqual(t, layout.logo.width, largest.width, "larger terminals must give space to commands, not branding")
+				assert.LessOrEqual(t, layout.logo.height, largest.height)
 				assert.GreaterOrEqual(t, layout.logo.width, previous, "a wider window must never select a smaller mark")
 				previous = layout.logo.width
 				minimumMenuWidth := minimumWelcomeMenuWidth
@@ -657,7 +679,7 @@ func TestWorkspaceLogoGrowthAndMenuBounds(t *testing.T) {
 					minimumMenuWidth = minimumCompactMenuWidth
 				}
 				assert.LessOrEqual(t, layout.logo.width+layout.gap+minimumMenuWidth, width-6)
-				view := m.render()
+				view := ansi.Strip(m.render())
 				assert.NotContains(t, view, "PgDn")
 				assert.Contains(t, view, "q quit")
 				assert.Contains(t, view, notice)
@@ -679,5 +701,17 @@ func TestWorkspaceLogoGrowthAndMenuBounds(t *testing.T) {
 			assert.GreaterOrEqual(t, layout.logo.width, previous, "a taller window must never select a smaller mark")
 			previous = layout.logo.width
 		}
+	}
+}
+
+func TestEveryThemeDrawsTheSameCube(t *testing.T) {
+	m := testModel()
+	draw := func(mode ui.Mode, profile colorprofile.Profile) []string {
+		m.styles = workspaceStyles(ui.NewPainter(profile), mode)
+		return m.renderLogo(largestLogoWidth)
+	}
+	for _, mode := range []ui.Mode{ui.ModeLight, ui.ModeDim} {
+		assert.Equal(t, draw(ui.ModeDark, colorprofile.TrueColor), draw(mode, colorprofile.TrueColor), string(mode))
+		assert.Equal(t, asciiLogoRows(largestLogoWidth), draw(mode, colorprofile.NoTTY), string(mode))
 	}
 }

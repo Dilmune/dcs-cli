@@ -72,7 +72,7 @@ func newCronListCmd() *cobra.Command {
 
 			serverID, err := getServerID(serverFlag)
 			if err != nil {
-				return fmt.Errorf("getServerID: %w", err)
+				return fmt.Errorf("find server: %w", err)
 			}
 
 			resp, err := apiClient.Get(context.Background(), client.PathCronJobs(serverID), nil)
@@ -144,7 +144,7 @@ func newCronCreateCmd() *cobra.Command {
 
 			serverID, err := getServerID(serverFlag)
 			if err != nil {
-				return fmt.Errorf("getServerID: %w", err)
+				return fmt.Errorf("find server: %w", err)
 			}
 
 			if name == "" {
@@ -230,16 +230,16 @@ func newCronDeleteCmd() *cobra.Command {
 
 			serverID, err := getServerID(serverFlag)
 			if err != nil {
-				return fmt.Errorf("getServerID: %w", err)
+				return fmt.Errorf("find server: %w", err)
 			}
 
 			cronJob, err := resolveCronJob(serverID, args[0])
 			if err != nil {
-				return fmt.Errorf("resolveCronJob: %w", err)
+				return fmt.Errorf("find cron job: %w", err)
 			}
 
 			if !force {
-				confirmed, err := confirmForceable(fmt.Sprintf("Delete cron job %s?", ui.Bold.Render(cronJob.Name)))
+				confirmed, err := confirmForceable(fmt.Sprintf("Delete cron job %s?", cronJob.Name))
 				if err != nil {
 					return fmt.Errorf("confirm: %w", err)
 				}
@@ -256,7 +256,7 @@ func newCronDeleteCmd() *cobra.Command {
 				return nil
 			})
 			if err != nil {
-				return fmt.Errorf("Errorf: %w", err)
+				return fmt.Errorf("delete cron job: %w", err)
 			}
 
 			ui.PrintSuccess(fmt.Sprintf("Cron job %s deleted.", cronJob.Name))
@@ -282,12 +282,12 @@ func newCronRunCmd() *cobra.Command {
 
 			serverID, err := getServerID(serverFlag)
 			if err != nil {
-				return fmt.Errorf("getServerID: %w", err)
+				return fmt.Errorf("find server: %w", err)
 			}
 
 			cronJob, err := resolveCronJob(serverID, args[0])
 			if err != nil {
-				return fmt.Errorf("resolveCronJob: %w", err)
+				return fmt.Errorf("find cron job: %w", err)
 			}
 
 			err = ui.RunWithSpinner("Triggering cron job...", func() error {
@@ -298,7 +298,7 @@ func newCronRunCmd() *cobra.Command {
 				return nil
 			})
 			if err != nil {
-				return fmt.Errorf("Errorf: %w", err)
+				return fmt.Errorf("trigger cron job: %w", err)
 			}
 
 			ui.PrintSuccess(fmt.Sprintf("Cron job %s triggered.", ui.Bold.Render(cronJob.Name)))
@@ -324,12 +324,12 @@ func newCronHistoryCmd() *cobra.Command {
 
 			serverID, err := getServerID(serverFlag)
 			if err != nil {
-				return fmt.Errorf("getServerID: %w", err)
+				return fmt.Errorf("find server: %w", err)
 			}
 
 			cronJob, err := resolveCronJob(serverID, args[0])
 			if err != nil {
-				return fmt.Errorf("resolveCronJob: %w", err)
+				return fmt.Errorf("find cron job: %w", err)
 			}
 
 			resp, err := apiClient.Get(context.Background(), client.PathCronJobExecutions(serverID, cronJob.ID), nil)

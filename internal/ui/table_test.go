@@ -49,7 +49,7 @@ func TestRenderTable_FixedColumnsKeepTheirWidth(t *testing.T) {
 	rows := [][]string{{"a-very-long-server-name-that-overflows", "◐ provisioning", "203.0.113.1"}}
 	const termWidth = 60
 
-	out := renderTable(headers, rows, []bool{false, true, true}, termWidth)
+	out := renderTable(headers, rows, []bool{false, true, true}, tableMinColWidth, termWidth)
 	lines := plainLines(out)
 	require.Len(t, lines, 3)
 	for _, l := range lines {
@@ -65,7 +65,7 @@ func TestRenderTable_FixedColumnsKeepTheirWidth(t *testing.T) {
 func TestRenderTable_WithoutFixedColumnsTheWidestShrinks(t *testing.T) {
 	headers := []string{"Name", "Status"}
 	rows := [][]string{{"web", "a-status-word-longer-than-any-name-column"}}
-	out := renderTable(headers, rows, nil, 30)
+	out := renderTable(headers, rows, nil, tableMinColWidth, 30)
 	lines := plainLines(out)
 	assert.Contains(t, lines[2], "…")
 	assert.Contains(t, lines[2], "web")
@@ -73,23 +73,23 @@ func TestRenderTable_WithoutFixedColumnsTheWidestShrinks(t *testing.T) {
 
 func TestFitToTerminal_NeverShrinksFixedOrBelowFloor(t *testing.T) {
 	widths := []int{40, 20, 15}
-	fitToTerminal(widths, []bool{false, true, false}, 40)
+	fitToTerminal(widths, []bool{false, true, false}, tableMinColWidth, 40)
 	assert.Equal(t, 20, widths[1], "fixed column keeps its width")
 	assert.GreaterOrEqual(t, widths[0], tableMinColWidth+tableCellPadding)
-	assert.GreaterOrEqual(t, widths[2], tableMinColWidth+tableCellPadding)
+	assert.GreaterOrEqual(t, widths[2], tableMinColWidth, "the last column has no gutter")
 
 	all := []int{20, 20}
-	fitToTerminal(all, []bool{true, true}, 10)
+	fitToTerminal(all, []bool{true, true}, tableMinColWidth, 10)
 	assert.Equal(t, []int{20, 20}, all, "all-fixed tables overflow rather than lose shape")
 }
 
 func TestRenderTable_HeaderRuleUsesDividerAndCellsAreUnstyled(t *testing.T) {
 	withTrueColor(t)
-	out := renderTable([]string{"Name"}, [][]string{{"web-1"}}, nil, 80)
+	out := renderTable([]string{"Name"}, [][]string{{"web-1"}}, nil, tableMinColWidth, 80)
 	lines := strings.Split(out, "\n")
 	tokens := Palette(CurrentMode())
 	assert.Contains(t, lines[0], rgbSeq(tokens.Muted), "headers are muted")
 	assert.NotContains(t, lines[0], "\x1b[1m", "headers are not bold")
 	assert.Contains(t, lines[1], rgbSeq(tokens.Divider), "rule uses the divider token")
-	assert.Equal(t, "  web-1   ", lines[2], "cells carry no escape sequences")
+	assert.Equal(t, "  web-1", lines[2], "cells carry no escape sequences")
 }

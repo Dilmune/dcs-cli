@@ -155,8 +155,8 @@ check_no_escape() {
   local spec="$1" variant="$2" name="no escape bytes ($2): $1" args log count
   read -r -a args <<<"$spec"
   log="$WORK_DIR/pty.log"
-  if [ "$variant" = "--no-color" ]; then
-    run_on_pty "$log" "$NEW_BIN" "${args[@]}" --no-color || {
+  if [ "$variant" != "NO_COLOR=1" ]; then
+    run_on_pty "$log" "$NEW_BIN" "${args[@]}" "$variant" || {
       fail "$name" "command exited non-zero"
       return
     }
@@ -194,6 +194,29 @@ check_pty_control() {
   fi
 }
 
+background_queries() {
+  LC_ALL=C grep -ao "${ESC_BYTE}]11;?" "$1" | wc -l | tr -d ' '
+}
+
+# Help runs outside the normal command setup, so a second setup would ask the
+# terminal for its background again and double the wait where nothing answers.
+check_help_asks_once() {
+  local name="help asks for the terminal background as often as version" help_log version_log help version
+  help_log="$WORK_DIR/help.log"
+  version_log="$WORK_DIR/version.log"
+  if ! run_on_pty "$help_log" "$NEW_BIN" help servers || ! run_on_pty "$version_log" "$NEW_BIN" version; then
+    fail "$name" "command exited non-zero"
+    return
+  fi
+  help="$(background_queries "$help_log")"
+  version="$(background_queries "$version_log")"
+  if [ "$version" -gt 0 ] && [ "$help" -eq "$version" ]; then
+    pass "$name"
+  else
+    fail "$name" "help sent $help queries, version sent $version"
+  fi
+}
+
 check_hex_literals() {
   local name="no hex color literal outside theme.go and logo.go" file rc hits
   local files=()
@@ -228,6 +251,10 @@ for spec in "${PLAIN_COMMANDS[@]}"; do
   check_no_escape "$spec" "--no-color"
   check_no_escape "$spec" "NO_COLOR=1"
 done
+check_no_escape "--help" "--no-color"
+check_no_escape "--help" "NO_COLOR=1"
+check_no_escape "--help" "--quiet"
+check_help_asks_once
 
 check_hex_literals
 

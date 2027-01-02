@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"charm.land/huh/v2"
+	"charm.land/lipgloss/v2"
 	"github.com/charmbracelet/colorprofile"
 	"github.com/stretchr/testify/assert"
 )
@@ -27,11 +28,18 @@ func TestPromptTheme_CarriesTheAccentOfTheResolvedMode(t *testing.T) {
 	}
 }
 
+func withoutMarkers(s *huh.Styles) *huh.Styles {
+	for _, button := range []*lipgloss.Style{&s.Focused.FocusedButton, &s.Focused.BlurredButton} {
+		*button = lipgloss.NewStyle().Foreground(button.GetForeground()).Background(button.GetBackground())
+	}
+	return s
+}
+
 func TestPromptTheme_IgnoresTheBackgroundHuhOffers(t *testing.T) {
 	withStyles(t, ModeLight, false)
 	theme := promptTheme()
 
-	assert.Equal(t, theme.Theme(true), theme.Theme(false), "Init settles the background once; a form may not overrule it mid-render")
+	assert.Equal(t, withoutMarkers(theme.Theme(true)), withoutMarkers(theme.Theme(false)), "Init settles the background once; a form may not overrule it mid-render")
 	assert.Equal(t,
 		huh.ThemeCharm(false).Focused.Description.GetForeground(),
 		theme.Theme(true).Focused.Description.GetForeground(),
@@ -127,7 +135,7 @@ func TestPromptsOutsideATerminalDoNotSuggestForce(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			err := prompt()
 			assert.ErrorIs(t, err, ErrNonInteractive)
-			assert.Equal(t, "this operation requires interactive input\n\n  Run it in a terminal, or check --help for flags that supply the answer.", err.Error())
+			assert.Equal(t, "This command needs an answer, and there is no terminal to ask in.\n\n  Run it in a terminal, or check --help for flags that supply the answer.", err.Error())
 		})
 	}
 }
@@ -140,5 +148,5 @@ func TestExplainNonInteractive(t *testing.T) {
 	_, promptErr := Confirm("Continue?")
 	explained := ExplainNonInteractive(fmt.Errorf("confirm: %w", promptErr), "Pass --server.")
 	assert.ErrorIs(t, explained, ErrNonInteractive)
-	assert.Equal(t, "this operation requires interactive input\n\n  Pass --server.", explained.Error())
+	assert.Equal(t, "This command needs an answer, and there is no terminal to ask in.\n\n  Pass --server.", explained.Error())
 }

@@ -148,8 +148,8 @@ func TestStorageBucketUploadFailures(t *testing.T) {
 		wantConfirm   bool
 		wantError     string
 	}{
-		{"put rejected", http.StatusForbidden, http.StatusOK, false, "upload failed (403)"},
-		{"confirm rejected", http.StatusOK, http.StatusBadRequest, true, "confirm upload"},
+		{"put rejected", http.StatusForbidden, http.StatusOK, false, "The upload failed (403)"},
+		{"confirm rejected", http.StatusOK, http.StatusBadRequest, true, "the upload was not confirmed"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			var mu sync.Mutex

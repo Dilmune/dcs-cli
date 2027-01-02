@@ -246,7 +246,7 @@ func newFirewallListCmd() *cobra.Command {
 
 			serverID, err := getServerID(serverFlag)
 			if err != nil {
-				return fmt.Errorf("getServerID: %w", err)
+				return fmt.Errorf("find server: %w", err)
 			}
 
 			resp, err := apiClient.Get(context.Background(), client.PathFirewall(serverID), nil)
@@ -322,7 +322,7 @@ func newFirewallAddCmd() *cobra.Command {
 
 			serverID, err := getServerID(serverFlag)
 			if err != nil {
-				return fmt.Errorf("getServerID: %w", err)
+				return fmt.Errorf("find server: %w", err)
 			}
 
 			req := createFirewallRuleRequest{
@@ -393,12 +393,12 @@ func newFirewallRemoveCmd() *cobra.Command {
 
 			ruleNumber, err := strconv.Atoi(args[0])
 			if err != nil {
-				return fmt.Errorf("invalid rule number: %w", err)
+				return &client.CLIError{Message: fmt.Sprintf(messageRuleNumber, args[0]), Suggestion: hintRuleNumber, Err: err}
 			}
 
 			serverID, err := getServerID(serverFlag)
 			if err != nil {
-				return fmt.Errorf("getServerID: %w", err)
+				return fmt.Errorf("find server: %w", err)
 			}
 
 			if !force {
@@ -419,7 +419,7 @@ func newFirewallRemoveCmd() *cobra.Command {
 				return nil
 			})
 			if err != nil {
-				return fmt.Errorf("Errorf: %w", err)
+				return fmt.Errorf("remove firewall rule: %w", err)
 			}
 
 			ui.PrintSuccess(fmt.Sprintf("Firewall rule %d removed.", ruleNumber))
@@ -450,7 +450,7 @@ func newFirewallToggleCmd() *cobra.Command {
 
 			serverID, err := getServerID(serverFlag)
 			if err != nil {
-				return fmt.Errorf("getServerID: %w", err)
+				return fmt.Errorf("find server: %w", err)
 			}
 
 			var enabled bool
@@ -494,7 +494,7 @@ func newFirewallToggleCmd() *cobra.Command {
 				return nil
 			})
 			if err != nil {
-				return fmt.Errorf("Errorf: %w", err)
+				return fmt.Errorf("update firewall: %w", err)
 			}
 
 			if enabled {

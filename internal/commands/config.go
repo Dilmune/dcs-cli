@@ -5,6 +5,7 @@ import (
 
 	"github.com/spf13/cobra"
 
+	"github.com/dilmune/dcs-cli/internal/client"
 	"github.com/dilmune/dcs-cli/internal/config"
 	"github.com/dilmune/dcs-cli/internal/ui"
 )
@@ -90,11 +91,11 @@ func newConfigSetCmd() *cobra.Command {
 			case "default_server_id":
 				cfg.DefaultServerID = value
 			default:
-				return fmt.Errorf("unknown config key: %s\n\n  Available: api_url, default_server_id", key)
+				return &client.CLIError{Message: fmt.Sprintf("Unknown config key: %s", key), Suggestion: "Available: api_url, default_server_id"}
 			}
 
 			if err := cfg.Save(); err != nil {
-				return fmt.Errorf("Save: %w", err)
+				return fmt.Errorf("save config: %w", err)
 			}
 
 			ui.PrintSuccess(fmt.Sprintf("Set %s = %s", key, value))
@@ -128,12 +129,12 @@ func newConfigKeychainCmd() *cobra.Command {
 		Args:    noArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if cfg.APIKey == "" {
-				return fmt.Errorf("not authenticated, run 'dcs login' first")
+				return &client.CLIError{Message: messageLogin, Suggestion: hintLogin}
 			}
 
 			cfg.UseKeychain = true
 			if err := cfg.Save(); err != nil {
-				return fmt.Errorf("Save: %w", err)
+				return fmt.Errorf("save config: %w", err)
 			}
 
 			ui.PrintSuccess("Keychain enabled. API key moved to OS keychain.")
@@ -150,7 +151,7 @@ func newConfigKeychainCmd() *cobra.Command {
 			cfg.UseKeychain = false
 
 			if err := cfg.Save(); err != nil {
-				return fmt.Errorf("Save: %w", err)
+				return fmt.Errorf("save config: %w", err)
 			}
 
 			_ = config.DeleteFromKeychain()

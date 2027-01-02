@@ -127,7 +127,7 @@ func newSitesListCmd() *cobra.Command {
 
 			serverID, err := getServerID(serverFlag)
 			if err != nil {
-				return fmt.Errorf("getServerID: %w", err)
+				return fmt.Errorf("find server: %w", err)
 			}
 
 			resp, err := apiClient.Get(context.Background(), client.PathSites(serverID), nil)
@@ -191,7 +191,7 @@ func newSitesCreateCmd() *cobra.Command {
 
 			serverID, err := getServerID(serverFlag)
 			if err != nil {
-				return fmt.Errorf("getServerID: %w", err)
+				return fmt.Errorf("find server: %w", err)
 			}
 
 			if domain != "" && projectType != "" {
@@ -221,7 +221,7 @@ func newSitesCreateCmd() *cobra.Command {
 				}
 				projectType, err = ui.SelectOption("Project type", typeOpts)
 				if err != nil {
-					return fmt.Errorf("SelectOption: %w", err)
+					return fmt.Errorf("choose option: %w", err)
 				}
 			}
 
@@ -307,12 +307,12 @@ func newSitesInfoCmd() *cobra.Command {
 
 			serverID, err := getServerID(serverFlag)
 			if err != nil {
-				return fmt.Errorf("getServerID: %w", err)
+				return fmt.Errorf("find server: %w", err)
 			}
 
 			site, err := resolveSite(serverID, args[0])
 			if err != nil {
-				return fmt.Errorf("resolveSite: %w", err)
+				return fmt.Errorf("find site: %w", err)
 			}
 
 			resp, err := apiClient.Get(context.Background(), client.PathSite(serverID, site.ID), nil)
@@ -371,12 +371,12 @@ func newSitesDeleteCmd() *cobra.Command {
 
 			serverID, err := getServerID(serverFlag)
 			if err != nil {
-				return fmt.Errorf("getServerID: %w", err)
+				return fmt.Errorf("find server: %w", err)
 			}
 
 			site, err := resolveSite(serverID, args[0])
 			if err != nil {
-				return fmt.Errorf("resolveSite: %w", err)
+				return fmt.Errorf("find site: %w", err)
 			}
 
 			if jsonOutput {
@@ -384,7 +384,7 @@ func newSitesDeleteCmd() *cobra.Command {
 			}
 
 			if !force {
-				confirmed, err := confirmForceable(fmt.Sprintf("Delete site %s?", ui.Bold.Render(site.Domain)))
+				confirmed, err := confirmForceable(fmt.Sprintf("Delete site %s?", site.Domain))
 				if err != nil {
 					return fmt.Errorf("confirm: %w", err)
 				}
@@ -401,7 +401,7 @@ func newSitesDeleteCmd() *cobra.Command {
 				return nil
 			})
 			if err != nil {
-				return fmt.Errorf("Errorf: %w", err)
+				return fmt.Errorf("delete site: %w", err)
 			}
 
 			ui.PrintSuccess(fmt.Sprintf("Site %s deleted.", site.Domain))
@@ -432,12 +432,12 @@ func newSitesDeployCmd() *cobra.Command {
 
 			serverID, err := getServerID(serverFlag)
 			if err != nil {
-				return fmt.Errorf("getServerID: %w", err)
+				return fmt.Errorf("find server: %w", err)
 			}
 
 			site, err := resolveSite(serverID, args[0])
 			if err != nil {
-				return fmt.Errorf("resolveSite: %w", err)
+				return fmt.Errorf("find site: %w", err)
 			}
 
 			body := map[string]string{}
@@ -484,7 +484,7 @@ func newSitesDeployCmd() *cobra.Command {
 					case "deployed", "success", "completed":
 						return true, nil
 					case "failed", "error":
-						return false, fmt.Errorf("deployment failed")
+						return false, &client.CLIError{Message: messageDeploymentFailed, Suggestion: fmt.Sprintf(hintDeploymentFailed, site.Domain, deployment.ID, serverID)}
 					}
 					return false, nil
 				})
@@ -533,12 +533,12 @@ func newSitesDeploymentsCmd() *cobra.Command {
 
 			serverID, err := getServerID(serverFlag)
 			if err != nil {
-				return fmt.Errorf("getServerID: %w", err)
+				return fmt.Errorf("find server: %w", err)
 			}
 
 			site, err := resolveSite(serverID, args[0])
 			if err != nil {
-				return fmt.Errorf("resolveSite: %w", err)
+				return fmt.Errorf("find site: %w", err)
 			}
 
 			resp, err := apiClient.Get(context.Background(), client.PathSiteDeployments(serverID, site.ID), nil)
@@ -601,12 +601,12 @@ func newSitesSSLCmd() *cobra.Command {
 
 			serverID, err := getServerID(serverFlag)
 			if err != nil {
-				return fmt.Errorf("getServerID: %w", err)
+				return fmt.Errorf("find server: %w", err)
 			}
 
 			site, err := resolveSite(serverID, args[0])
 			if err != nil {
-				return fmt.Errorf("resolveSite: %w", err)
+				return fmt.Errorf("find site: %w", err)
 			}
 
 			if site.SSLEnabled {
@@ -624,7 +624,7 @@ func newSitesSSLCmd() *cobra.Command {
 				return nil
 			})
 			if err != nil {
-				return fmt.Errorf("Errorf: %w", err)
+				return fmt.Errorf("enable SSL: %w", err)
 			}
 
 			ui.PrintSuccess(fmt.Sprintf("HTTPS requested for %s", ui.Bold.Render(site.Domain)))
@@ -653,12 +653,12 @@ func newSitesRollbackCmd() *cobra.Command {
 
 			serverID, err := getServerID(serverFlag)
 			if err != nil {
-				return fmt.Errorf("getServerID: %w", err)
+				return fmt.Errorf("find server: %w", err)
 			}
 
 			site, err := resolveSite(serverID, args[0])
 			if err != nil {
-				return fmt.Errorf("resolveSite: %w", err)
+				return fmt.Errorf("find site: %w", err)
 			}
 
 			target, err := resolveDeployment(serverID, site, args[1])
@@ -667,7 +667,7 @@ func newSitesRollbackCmd() *cobra.Command {
 			}
 
 			if !force {
-				confirmed, err := confirmForceable(fmt.Sprintf("Rollback %s to deployment %s?", ui.Bold.Render(site.Domain), shortID(target.ID)))
+				confirmed, err := confirmForceable(fmt.Sprintf("Rollback %s to deployment %s?", site.Domain, shortID(target.ID)))
 				if err != nil {
 					return fmt.Errorf("confirm: %w", err)
 				}
@@ -725,12 +725,12 @@ func newSitesLogsCmd() *cobra.Command {
 
 			serverID, err := getServerID(serverFlag)
 			if err != nil {
-				return fmt.Errorf("getServerID: %w", err)
+				return fmt.Errorf("find server: %w", err)
 			}
 
 			site, err := resolveSite(serverID, args[0])
 			if err != nil {
-				return fmt.Errorf("resolveSite: %w", err)
+				return fmt.Errorf("find site: %w", err)
 			}
 
 			deployment, err := resolveDeployment(serverID, site, args[1])

@@ -53,7 +53,7 @@ func newSoftwareInstallCmd() *cobra.Command {
 
 			serverID, err := getServerID(serverFlag)
 			if err != nil {
-				return fmt.Errorf("getServerID: %w", err)
+				return fmt.Errorf("find server: %w", err)
 			}
 
 			var name string
@@ -90,7 +90,7 @@ func newSoftwareInstallCmd() *cobra.Command {
 
 				name, err = ui.SelectOption("Select software to install", softwareOptions)
 				if err != nil {
-					return fmt.Errorf("SelectOption: %w", ui.ExplainNonInteractive(err, "Name the software to install, for example 'dcs software install node'."))
+					return fmt.Errorf("choose option: %w", ui.ExplainNonInteractive(err, "Name the software to install, for example 'dcs software install node'."))
 				}
 			}
 
@@ -116,7 +116,7 @@ func newSoftwareInstallCmd() *cobra.Command {
 				return nil
 			})
 			if err != nil {
-				return fmt.Errorf("Errorf: %w", err)
+				return fmt.Errorf("install: %w", err)
 			}
 
 			if len(result.Queued) > 1 {
@@ -180,11 +180,11 @@ func newSoftwareUninstallCmd() *cobra.Command {
 
 			serverID, err := getServerID(serverFlag)
 			if err != nil {
-				return fmt.Errorf("getServerID: %w", err)
+				return fmt.Errorf("find server: %w", err)
 			}
 
 			if !force {
-				confirmed, err := confirmForceable(fmt.Sprintf("Uninstall %s from this server?", ui.Bold.Render(name)))
+				confirmed, err := confirmForceable(fmt.Sprintf("Uninstall %s from this server?", name))
 				if err != nil {
 					return fmt.Errorf("confirm: %w", err)
 				}
@@ -203,7 +203,7 @@ func newSoftwareUninstallCmd() *cobra.Command {
 				return nil
 			})
 			if err != nil {
-				return fmt.Errorf("Errorf: %w", err)
+				return fmt.Errorf("uninstall: %w", err)
 			}
 
 			ui.PrintSuccess(fmt.Sprintf("Uninstall of %s enqueued.", name))
@@ -232,7 +232,7 @@ func newSoftwareListCmd() *cobra.Command {
 
 			serverID, err := getServerID(serverFlag)
 			if err != nil {
-				return fmt.Errorf("getServerID: %w", err)
+				return fmt.Errorf("find server: %w", err)
 			}
 
 			resp, err := apiClient.Get(context.Background(), client.PathServer(serverID), nil)

@@ -80,7 +80,7 @@ func TestConfigSetInvalidKey(t *testing.T) {
 	cmd := newConfigSetCmd()
 	err := cmd.RunE(cmd, []string{"invalid_key", "value"})
 	require.Error(t, err)
-	assert.Contains(t, err.Error(), "unknown config key")
+	assert.Contains(t, err.Error(), "Unknown config key")
 }
 
 func TestConfigView_APIKeyShowsPrefixAndEllipsisOnly(t *testing.T) {

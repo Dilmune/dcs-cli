@@ -66,6 +66,7 @@ func (m model) render() string {
 			body = append(body, m.detailView(m.current, width)...)
 		}
 	}
+	scrolls := len(body) > max(1, capacity)
 	body = viewport(body, capacity, m.scroll)
 	lines = append(lines, body...)
 	for len(lines) < h-footerHeight {
@@ -74,7 +75,7 @@ func (m model) render() string {
 	if m.notice != "" {
 		lines[h-footerHeight-1] = m.styles.muted.Render(m.notice)
 	}
-	lines = append(lines, m.styles.rule.Render(strings.Repeat("─", width)), m.styles.muted.Render(m.footer()), "")
+	lines = append(lines, m.styles.rule.Render(strings.Repeat("─", width)), m.styles.muted.Render(m.footer(width, scrolls)), "")
 	for i := range lines {
 		lines[i] = "   " + ansi.Truncate(lines[i], width, "…")
 	}
@@ -88,13 +89,20 @@ func (m model) headerView(width int) []string {
 		pair(m.styles.muted.Render(ansi.Truncate(m.account, accountWidth, "…")), m.styles.muted.Render("Read-only"), width), ""}
 }
 
+func inlineMenuWidth(results []searchResult) int {
+	widest := 0
+	for _, result := range results {
+		widest = max(widest, lipgloss.Width(result.item.Description))
+	}
+	return areaTitleWidth + len(columnGap) + widest
+}
+
 func (m model) homeView(width, capacity int, showDescription bool) []string {
 	results := m.results()
 	if len(results) == 0 {
 		return []string{"No areas available. Press / to find a command."}
 	}
-	const titleWidth = 21
-	inline := width >= 64
+	inline := width >= inlineMenuWidth(results)
 	step := 1
 	descriptionHeight := 2
 	if !showDescription {
@@ -113,7 +121,7 @@ func (m model) homeView(width, capacity int, showDescription bool) []string {
 		}
 		line := prefix + label
 		if inline {
-			line = pad(line, titleWidth) + "  " + m.styles.muted.Render(result.item.Description)
+			line = pad(line, areaTitleWidth) + "  " + m.styles.muted.Render(result.item.Description)
 		}
 		lines = append(lines, line)
 		if step == 2 {
@@ -143,6 +151,10 @@ func (m model) listView(width, capacity int) []string {
 	if !split {
 		leftWidth = width
 	}
+	var facts factColumns
+	if !split && !m.searching {
+		facts = measureFacts(results, width)
+	}
 	step := 1
 	if capacity >= 16 {
 		step = 2
@@ -156,13 +168,20 @@ func (m model) listView(width, capacity int) []string {
 		if m.isHome() && !m.searching {
 			label = fmt.Sprintf("%d  %s", i+1, label)
 		}
-		marker := "  "
-		label = ansi.Truncate(label, leftWidth-2, "…")
+		marker := listMarker
+		label = ansi.Truncate(label, leftWidth-len(listMarker), "…")
+		if facts.shown() {
+			label = ansi.Truncate(label, facts.title, "…")
+		}
+		titleWidth := lipgloss.Width(label)
 		if i == m.cursor {
 			marker = m.styles.accent.Render("› ")
 			label = m.styles.selected.Render(label)
 		}
-		left = append(left, marker+label)
+		if facts.shown() {
+			label += strings.Repeat(" ", facts.title-titleWidth) + m.styles.facts(results[i].item, facts)
+		}
+		left = append(left, strings.TrimRight(marker+label, " "))
 		if step == 2 {
 			left = append(left, "")
 		}
@@ -173,7 +192,7 @@ func (m model) listView(width, capacity int) []string {
 	selected := results[m.cursor].item
 	if !split {
 		lines = append(lines, left...)
-		if !m.searching {
+		if !m.searching && !facts.shown() {
 			lines = append(lines, "", m.styles.subtitle(selected))
 		}
 		return lines
@@ -227,31 +246,6 @@ func (m model) detailView(item Item, width int) []string {
 
 func (m model) helpView() []string {
 	return []string{m.styles.title.Render("Keyboard shortcuts"), "", "↑↓ / j k      Choose an item", "Enter         Open the selected view", "Esc           Back; cancel a pending read", "0             Overview", "1 through 6   Jump to an area", "/             Search commands and current resources", "r             Refresh the current live view", "PgUp / PgDn   Scroll long details", "q / Ctrl+C    Exit", "", "Only account, server, and site views read live data.", "Command references never execute. Use the normal CLI", "for deployments, SSH, storage, and other changes.", "", "dcs ui --welcome    Show the cube on the overview"}
-}
-
-func (m model) footer() string {
-	if m.help {
-		return "esc back   PgUp/PgDn scroll   q quit"
-	}
-	if m.searching {
-		return "↑↓ move  ↵ open  esc back  ctrl+u clear"
-	}
-	if m.loading {
-		return "esc cancel request   0 home   q quit"
-	}
-	if m.width < 70 {
-		if !m.isHome() {
-			return "↑↓ move  ↵ open  esc back  ? help  q quit"
-		}
-		return "↑↓ move  ↵ open  / find  ? help  q quit"
-	}
-	if m.isHome() {
-		return "↑↓ move   enter open   / find   ? help   q quit"
-	}
-	if m.canRefresh() {
-		return "↑↓ move   enter open   esc back   r refresh   ? help   q quit"
-	}
-	return "↑↓ move   enter open   esc back   / find   ? help   q quit"
 }
 
 func wrap(text string, width int) []string {
